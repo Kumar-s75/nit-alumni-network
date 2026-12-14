@@ -1,0 +1,171 @@
+import { z } from "zod";
+import { auth, db } from "../../../lib/auth";
+import { campuses } from "../../../modules/directory/campuses";
+import { socialUrl } from "../../../modules/profiles/social";
+import { mayDecide } from "../../../modules/referrals/policy";
+const json = (data: unknown, status = 200) =>
+  Response.json(data, {
+    status,
+    headers: { "Cache-Control": "private, no-store" },
+  });
+const error = (error: string, status = 400) => json({ error }, status);
+const field = z.string().trim().min(1).max(90);
+const action = z.discriminatedUnion("action", [
+  z.object({
+    action: z.literal("save"),
+    name: field,
+    campus: field.refine((v) => campuses.includes(v)),
+    kind: z.enum(["student", "alumni"]),
+    role: field,
+    company: field,
+    linkedin: z
+      .string()
+      .max(180)
+      .refine((v) => !v || socialUrl("linkedin", v)),
+    github: z
+      .string()
+      .max(100)
+      .refine((v) => !v || socialUrl("github", v)),
+    listed: z.boolean(),
+    accepting: z.boolean(),
+  }),
+  z.object({
+    action: z.literal("request"),
+    recipient: field,
+    job: z
+      .string()
+      .max(1024)
+      .url()
+      .refine((v) => v.startsWith("https://")),
+    note: z.string().trim().min(1).max(700),
+  }),
+  z.object({
+    action: z.literal("decide"),
+    id: z.string().uuid(),
+    decision: z.enum(["accepted", "declined", "withdrawn"]),
+  }),
+]);
+export async function GET(req: Request) {
+  const id = (await auth.api.getSession({ headers: req.headers }))?.user.id;
+  if (!id) return json({ signed: false });
+  const me = (await db.query("SELECT * FROM profiles WHERE id=$1", [id]))
+    .rows[0];
+  if (!me?.verified) return json({ signed: true, me });
+  const p = new URL(req.url).searchParams;
+  const q = (p.get("q") || "").slice(0, 100),
+    campus = p.get("campus") || "";
+  const offset = Math.min(
+    100000,
+    Math.max(0, parseInt(p.get("offset") || "0") || 0),
+  );
+  const [directory, requests] = await Promise.all([
+    db.query(
+      `SELECT id,name,company,role,campus,linkedin,github,accepting FROM profiles
+ WHERE verified AND listed AND id<>$1 AND ($2='' OR campus=$2)
+ AND (NOT $3 OR accepting) AND strpos(lower(name||' '||company||' '||role),lower($4))>0
+ ORDER BY name,id LIMIT 25 OFFSET $5`,
+      [id, campus, p.get("available") === "true", q, offset],
+    ),
+    db.query(
+      `SELECT r.*,p.name,p.campus, r.recipient=$1 AS incoming FROM referrals r
+ JOIN profiles p ON p.id=CASE WHEN r.sender=$1 THEN r.recipient ELSE r.sender END
+ WHERE (r.sender=$1 OR r.recipient=$1) AND p.verified ORDER BY r.created DESC LIMIT 100`,
+      [id],
+    ),
+  ]);
+  return json({
+    signed: true,
+    me,
+    people: directory.rows.slice(0, 24),
+    more: directory.rows.length > 24,
+    requests: requests.rows,
+  });
+}
+export async function POST(req: Request) {
+  if (
+    !process.env.BETTER_AUTH_URL ||
+    req.headers.get("origin") !== new URL(process.env.BETTER_AUTH_URL).origin ||
+    req.headers.get("content-type") !== "application/json"
+  )
+    return error("Invalid origin", 403);
+  const id = (await auth.api.getSession({ headers: req.headers }))?.user.id;
+  if (!id) return error("Sign in first", 401);
+  const parsed = action.safeParse(await req.json().catch(() => null));
+  if (!parsed.success)
+    return error("Check required fields, message length and profile URLs.");
+  const b = parsed.data;
+  if (b.action === "save") {
+    const listed = b.kind === "alumni" && b.listed;
+    await db.query(
+      `INSERT INTO profiles(id,name,campus,kind,company,role,linkedin,github,listed,accepting) VALUES($1,$2,$3,$4,$5,$6,$7,$8,$9,$10)
+ ON CONFLICT(id) DO UPDATE SET name=$2,campus=$3,kind=$4,company=$5,role=$6,linkedin=$7,github=$8,listed=$9,accepting=$10,
+ verified=profiles.verified AND profiles.campus=$3 AND profiles.kind=$4 AND profiles.name=$2`,
+      [
+        id,
+        b.name,
+        b.campus,
+        b.kind,
+        b.company,
+        b.role,
+        b.linkedin,
+        b.github,
+        listed,
+        listed && b.accepting,
+      ],
+    );
+    return json({ ok: true });
+  }
+  const client = await db.connect();
+  try {
+    await client.query("BEGIN");
+    const result = await (async () => {
+      if (
+        !(
+          await client.query(
+            "SELECT id FROM profiles WHERE id=$1 AND verified FOR UPDATE",
+            [id],
+          )
+        ).rowCount
+      )
+        return error("Campus approval required", 403);
+      if (b.action === "request") {
+        if (id === b.recipient) return error("Choose another member");
+        const recent = await client.query(
+          "SELECT count(*)::int AS n FROM referrals WHERE sender=$1 AND created>now()-interval '24 hours'",
+          [id],
+        );
+        if (recent.rows[0].n >= 3)
+          return error("Daily limit reached. Try later.", 429);
+        const added = await client.query(
+          `INSERT INTO referrals(sender,recipient,job,note)
+ SELECT $1,id,$3,$4 FROM profiles WHERE id=$2 AND verified AND listed AND accepting
+ ON CONFLICT DO NOTHING`,
+          [id, b.recipient, b.job, b.note],
+        );
+        if (!added.rowCount)
+          return error("Request already pending or member unavailable.", 409);
+      } else {
+        const row = (
+          await client.query(
+            "SELECT * FROM referrals WHERE id=$1 AND (sender=$2 OR recipient=$2) FOR UPDATE",
+            [b.id, id],
+          )
+        ).rows[0];
+        if (!row || !mayDecide(id, row, b.decision))
+          return error("Request cannot be updated.", 409);
+        await client.query(
+          "UPDATE referrals SET status=$1 WHERE id=$2 AND status='pending'",
+          [b.decision, b.id],
+        );
+      }
+      return json({ ok: true });
+    })();
+    await client.query("COMMIT");
+    return result;
+  } catch (e) {
+    await client.query("ROLLBACK");
+    throw e;
+  } finally {
+    client.release();
+  }
+}
