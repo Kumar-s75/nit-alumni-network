@@ -1,48 +1,45 @@
 # NIT Alumni Network
 
-## Run the local preview
+Next.js App Router • TypeScript • Better Auth • PostgreSQL • Node 24
 
-Use Node 24. Run `npm run dev` and open http://127.0.0.1:4173. Run `npm test` for the domain and catalogue tests. The UI uses six fictional examples and one browser-local profile. The campus API serves official resource links. No personal data is imported. The database and hosted stack below describe the next implementation phase.
+Visitors see six fictional examples and two official campus links. Approved students and graduates search across 31 campus options. Graduates control listing and referral availability. Requests have a private inbox and outbox, with acceptance, decline and withdrawal. Acceptance records an introduction decision only. No employer submission or email is sent.
 
-## Product plan
+## Local setup
 
-A student searching for a design role at a company should be able to find a willing graduate from any NIT, read their professional profile and make one specific request. The graduate can decline privately or accept an introduction. Acceptance does not guarantee an employer referral.
+1. Install Node 24 and PostgreSQL. Create an empty database with `createdb nit_alumni_dev`. Use a dedicated development database.
+2. Run `npm ci`. Copy `.env.example` to `.env.local`. Replace the connection string and generate a fresh secret using `openssl rand -hex 32`. Keep local files private.
+3. Run `npm run migrate`, then `npm run dev -- --hostname 127.0.0.1`. Open http://127.0.0.1:4181 using the exact configured origin. For limited file watchers use `WATCHPACK_POLLING=1500 npm run dev -- --hostname 127.0.0.1`.
+4. Alternatively run `npm run build` then `HOSTNAME=127.0.0.1 PORT=4181 node --env-file=.env.local .next/standalone/server.js`. Run only one server on this port.
 
-Start with an invitation-only pilot across two campuses, with cross-campus search enabled. Support every NIT in the data model from day one. Before onboarding, populate institutes from the Ministry of Education directory, record its source and review date, and add aliases for common names and former names. Keep campuses in rows so adding one requires no deployment. No real alumni or campus records are included.
+Run `npm test` and `npm run typecheck`. With the local server running, `npm run smoke` creates two disposable accounts, checks both sides of the referral flow and cleans them up. Run on a fresh development database with fewer than 24 listed members.
 
-## Recommended architecture
+## Pilot review
 
-Use a modular monolith. One TypeScript web app, one relational database and one deployment keep verification, visibility and request decisions consistent. For ChatGPT Sites use its Vinext App Router starter, hosted sign-in and Cloudflare D1 with Drizzle. Use SQLite for local tests. Confirm that the intended students can access the hosting audience before choosing it for launch. If independent university sign-in is required, keep the domain modules and replace the identity adapter.
+Sign up and save a profile. It stays pending until a trusted operator confirms identity, control of the claimed email and affiliation independently through a campus contact. Email signup alone does not verify ownership. Never approve a record based solely on the submitted name or domain.
 
-| Directory | Responsibility |
-| --- | --- |
-| app/ | Pages and HTTP handlers. Resolve the current user, validate input and call a use case. See the route map. |
-| modules/verification/ | Affiliation checks, review queue and revocation. One member may have several campuses. |
-| modules/profiles/ | Profile ownership, social URL validation and listing consent. |
-| modules/directory/ | Member-visible projections, search filters and pagination. |
-| modules/referrals/ | Request creation, decisions and inbox queries. |
-| modules/moderation/ (planned) | Blocks, reports, suspension and reviewer audit records. |
-| components/ (planned) | Shared controls, accessible dialogs and profile cards. |
-| server/ (planned) | Identity mapping, database adapter, rate limits and logging. |
-| db/migrations/ | Ordered SQL changes. Use the supplied baseline as the schema specification when generating the first Drizzle migration. Apply only one copy. |
-| tests/ | Domain and database tests. Add browser tests alongside these once routes exist. |
+From a trusted environment connected to the correct database, run:
 
-Keep route handlers thin. A module owns writes to its tables and exposes operations to other modules. Keep private member identifiers, reviewer notes and evidence out of browser responses. Use a separate public profile identifier before exposing routes. Avoid separate services, a search cluster and chat infrastructure until usage justifies them.
+```sh
+npm run review -- approve member@example.org "Rourkela" alumni
+npm run review -- revoke member@example.org "Rourkela" alumni
+```
 
-## Build order and release checks
+Use student or alumni and the exact campus label. Refresh after a review. Changes to name, campus or membership reset approval. Listing is optional. Never upload scraped contact records. Profiles from the browser-only prototype are not imported.
 
-1. **Identity and verification.** Map the signed-in subject to a member. Collect campus, student or graduate status, branch and graduation year. Confirm campus email ownership where available. Offer alumni association review for graduates without mailbox access. Record reviewer, outcome and date, restrict reviewer permissions by campus and remove temporary proof after review. Test that a pending account cannot access profiles by direct URL.
-2. **Profiles and discovery.** Make listing and referral availability separate opt-ins. Let owners preview, edit, hide and delete profiles. Show self-submitted LinkedIn and GitHub links only to verified members. Add company, role, campus, branch, year and availability filters, with shareable query parameters and a clear reset. Test multiple affiliations, empty results, unlisting, revocation and blocks in both directions. Apply the same policy to search and detail pages.
-3. **Referral workflow.** Require an HTTPS job posting and a short note describing fit. Show a preview before submission. Recheck verified sender, listed verified graduate, availability, blocks and request limits in the write transaction. Start with three requests per sender per day and one pending request per pair. Use an atomic conditional update for decisions. Show incoming and outgoing requests with status. After acceptance, let members continue via a chosen social link. Avoid storing résumés in the pilot.
-4. **Trust and pilot.** Add reporting, blocking, reviewer audit logs, account deletion, retention policy and a support contact. Blocked pairs lose contact access immediately. Test with separate student, graduate and reviewer accounts on mobile and desktop. Test backup restoration and concurrent submissions. Recruit consenting alumni before opening student invitations. Never invent profiles to fill empty searches.
-5. **Expansion.** Monitor searches with no results by campus and company, median response time, acceptance rate among decided requests, and reports per 100 requests. Recruit in gaps before inviting more students. Expand to all campuses once reviewers and support are in place. Add optional notifications and saved searches based on pilot feedback.
+## Container deployment
 
-## Decisions before launch
+Use a managed PostgreSQL database in the application region. Configure DATABASE_URL with provider-required TLS, BETTER_AUTH_URL as the canonical HTTPS origin and BETTER_AUTH_SECRET as one stable secret across replicas. Inject at runtime from the hosting secret store. Do not copy local settings into the image.
 
-- Who can verify former students and handle disputes at each campus?
-- Should professionals outside the NIT community ever be allowed to browse? The proposed default restricts discovery to verified NIT members.
-- Will the network only introduce people, or also track completed referrals? The proposed pilot stops at introduction.
+```sh
+docker build --target dependencies -t nit-release .
+docker build -t nit-web .
+# Run once per release with the three environment variables exported
+docker run --rm -e DATABASE_URL -e BETTER_AUTH_URL -e BETTER_AUTH_SECRET nit-release npm run migrate
+docker run --rm -p 3000:3000 -e DATABASE_URL -e BETTER_AUTH_URL -e BETTER_AUTH_SECRET nit-web
+```
 
-## Starter status
+Run the web image on a Node container service. Set the service port to 3000 or provide PORT. Keep HTTPS termination at the host. Use GET / for liveness. The web tier uses shared sessions and database rate limits. Budget four database connections per process plus release jobs. Use a managed pooler as replicas grow. Review generated auth changes and back up the database before releases. The initial schema script is idempotent. Add ordered migrations for future changes.
 
-Run `npm test` from this folder with Node 24. No installation or external database is required. The starter includes a SQLite schema, two read queries, social link validation, a request decision policy and four tests. It has no authentication integration, production migration runner or deployed API. The tests use synthetic data in memory. Treat the release checks above as remaining work.
+## Before public launch
+
+Add mailbox verification and password recovery, reviewer audit history, report/block controls, explicit account deletion and a retention policy. The inbox currently shows the latest 100 requests. Search returns 24 results per page. Monitor query latency and add PostgreSQL trigram indexing when needed. Keep the pilot private while these controls are incomplete.

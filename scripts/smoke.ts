@@ -1,0 +1,81 @@
+import assert from "node:assert/strict";
+import { db } from "../lib/auth.ts";
+const base = "http://127.0.0.1:4181";
+if (
+  process.env.BETTER_AUTH_URL !== base ||
+  !process.env.DATABASE_URL?.endsWith("/nit_alumni_dev")
+)
+  throw Error("Local dev database only");
+const tag = crypto.randomUUID();
+const emails = ["student", "alumni"].map((k) => k + "-" + tag + "@example.com");
+async function member(index: number) {
+  const email = emails[index],
+    name = index ? "Demo Graduate" : "Demo Student";
+  const headers = { origin: base, "content-type": "application/json" };
+  const signup = await fetch(base + "/api/auth/sign-up/email", {
+    method: "POST",
+    headers,
+    body: JSON.stringify({ email, name, password: crypto.randomUUID() }),
+  });
+  assert.equal(signup.ok, true, "signup " + signup.status);
+  const cookie = signup.headers
+    .getSetCookie()
+    .map((c) => c.split(";")[0])
+    .join("; ");
+  async function call(body?: object, status = 200) {
+    const res = await fetch(base + "/api/network", {
+      method: body ? "POST" : "GET",
+      headers: { ...headers, cookie },
+      body: body ? JSON.stringify(body) : undefined,
+    });
+    assert.equal(res.status, status, "network response " + res.status);
+    return res.json();
+  }
+  await call({
+    action: "save",
+    name,
+    kind: index ? "alumni" : "student",
+    campus: "Rourkela",
+    role: "Engineering",
+    company: tag,
+    linkedin: "",
+    github: "",
+    listed: true,
+    accepting: true,
+  });
+  const pending = await call();
+  assert.equal(pending.me.verified, false);
+  assert.equal(pending.people, undefined);
+  await db.query("UPDATE profiles SET verified=true WHERE id=$1", [
+    pending.me.id,
+  ]);
+  return call;
+}
+try {
+  const student = await member(0),
+    alum = await member(1);
+  const grad = (await alum()).me;
+  assert.ok(
+    (await student()).people.some((p: { id: string }) => p.id === grad.id),
+  );
+  const request = {
+    action: "request",
+    recipient: grad.id,
+    job: "https://example.com/job",
+    note: "Local test",
+  };
+  await student(request);
+  await student(request, 409);
+  const incoming = (await alum()).requests[0];
+  assert.ok(incoming.incoming);
+  const decision = { action: "decide", id: incoming.id, decision: "accepted" };
+  await student(decision, 409);
+  await alum(decision);
+  assert.equal((await student()).requests[0].status, "accepted");
+  console.log(
+    "PASS: registration, review, visibility, request, duplicate prevention, participant decisions",
+  );
+} finally {
+  await db.query('DELETE FROM "user" WHERE email=ANY($1::text[])', [emails]);
+  await db.end();
+}

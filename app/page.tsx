@@ -1,0 +1,497 @@
+"use client";
+import { useEffect, useRef, useState, type FormEvent } from "react";
+import { GraduationCap, Search, X, Inbox, LogOut } from "lucide-react";
+import { campuses, resources } from "../modules/directory/campuses";
+type Person = {
+  id: string;
+  name: string;
+  campus: string;
+  company: string;
+  role: string;
+  accepting: boolean;
+  linkedin?: string;
+  github?: string;
+};
+type Profile = Person & { verified: boolean; kind: string; listed: boolean };
+type Referral = {
+  id: string;
+  name: string;
+  incoming: boolean;
+  status: string;
+  job: string;
+  note: string;
+};
+type Data = {
+  signed: boolean;
+  me?: Profile;
+  people?: Person[];
+  more?: boolean;
+  requests?: Referral[];
+};
+const samples: Person[] = [
+  ["Ananya Rao", "Product Designer", "Figma", "Rourkela"],
+  ["Kabir Sharma", "Software Engineer", "Google", "Tiruchirappalli (Trichy)"],
+  ["Meera Nair", "Data Scientist", "Microsoft", "Calicut"],
+  ["Rohan Das", "Product Manager", "Swiggy", "Warangal"],
+  ["Isha Kapoor", "UX Researcher", "Adobe", "Delhi"],
+  ["Dev Kumar", "Backend Engineer", "Atlassian", "Silchar"],
+].map(([name, role, company, campus], i) => ({
+  name,
+  role,
+  company,
+  campus,
+  id: String(i),
+  accepting: i !== 2 && i !== 4,
+}));
+const options = campuses.map((c) => <option key={c}>{c}</option>);
+export default function Home() {
+  const modal = useRef<HTMLDialogElement>(null);
+  const [data, set] = useState<Data>(),
+    [q, search] = useState(""),
+    [campus, choose] = useState(""),
+    [available, toggle] = useState(false),
+    [offset, page] = useState(0),
+    [refresh, reload] = useState(0);
+  const [mode, show] = useState(""),
+    [selected, select] = useState<Person>(),
+    [kind, change] = useState("alumni"),
+    [error, warn] = useState(""),
+    [busy, lock] = useState(false),
+    [inbox, view] = useState(false);
+  const me = data?.me,
+    live = !!me?.verified;
+  useEffect(() => {
+    const ctrl = new AbortController();
+    const timer = setTimeout(async () => {
+      try {
+        const res = await fetch(
+          "/api/network?" +
+            new URLSearchParams({
+              q,
+              campus,
+              available: String(available),
+              offset: String(offset),
+            }),
+          { signal: ctrl.signal },
+        );
+        if (!res.ok) throw Error();
+        set(await res.json());
+      } catch {
+        if (!ctrl.signal.aborted)
+          warn("Unable to load members. Refresh to retry.");
+      }
+    }, 180);
+    return () => {
+      clearTimeout(timer);
+      ctrl.abort();
+    };
+  }, [q, campus, available, offset, refresh]);
+  const people = live
+    ? data?.people || []
+    : samples.filter(
+        (p) =>
+          (!available || p.accepting) &&
+          (!campus || p.campus === campus) &&
+          [p.name, p.company, p.role, p.campus]
+            .join(" ")
+            .toLowerCase()
+            .includes(q.toLowerCase()),
+      );
+  function open(title: string, p?: Person) {
+    warn("");
+    select(p);
+    show(title);
+    change(me?.kind || "alumni");
+    modal.current?.showModal();
+  }
+  async function post(body: object, url = "/api/network") {
+    lock(true);
+    warn("");
+    try {
+      const res = await fetch(url, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(body),
+      });
+      if (!res.ok) {
+        const msg = await res.json();
+        warn(msg.message || msg.error || "Please try again.");
+        return;
+      }
+      modal.current?.close();
+      show("");
+      page(0);
+      reload((n) => n + 1);
+      if (url.includes("auth")) {
+        set(undefined);
+        view(false);
+      }
+      if ("action" in body && body.action === "request") view(true);
+    } catch {
+      warn("Unable to complete this action. Please retry.");
+    } finally {
+      lock(false);
+    }
+  }
+  function submit(e: FormEvent<HTMLFormElement>) {
+    e.preventDefault();
+    const f = Object.fromEntries(new FormData(e.currentTarget));
+    if (mode === "Join network") return post(f, "/api/auth/sign-up/email");
+    if (mode === "Sign in") return post(f, "/api/auth/sign-in/email");
+    if (mode === "My profile")
+      return post({
+        ...f,
+        action: "save",
+        listed: !!f.listed,
+        accepting: !!f.accepting,
+      });
+    return post({ ...f, action: "request", recipient: selected?.id });
+  }
+  const entry = data?.signed ? "My profile" : "Join network";
+  return (
+    <>
+      <header>
+        <nav>
+          <strong>
+            <GraduationCap /> NIT Alumni Network
+          </strong>
+          <a href="#directory" onClick={() => view(false)}>
+            Directory
+          </a>
+          <a href="#resources">Campus links</a>
+          {live && (
+            <button
+              className="plain"
+              onClick={() => {
+                view(!inbox);
+                reload((n) => n + 1);
+              }}
+            >
+              <Inbox size={18} />
+              {inbox ? "Directory" : "Requests"}
+            </button>
+          )}
+          {!data?.signed && (
+            <button className="plain" onClick={() => open("Sign in")}>
+              Sign in
+            </button>
+          )}
+          <button onClick={() => open(entry)}>{entry}</button>
+          {data?.signed && (
+            <button
+              className="plain"
+              title="Sign out"
+              aria-label="Sign out"
+              onClick={() => post({}, "/api/auth/sign-out")}
+            >
+              <LogOut size={18} />
+            </button>
+          )}
+        </nav>
+      </header>
+      <main>
+        <section className="hero">
+          <div>
+            <small>ACROSS 31 NITs</small>
+            <h1>
+              Find your <em>NIT network.</em>
+            </h1>
+            <p>Connect with alumni for career advice and job referrals.</p>
+          </div>
+          <img src="/campus.svg" alt="" />
+        </section>
+        {error && !mode && <p role="alert">{error}</p>}
+        {data?.signed && !live && (
+          <aside>
+            {me
+              ? "Your campus affiliation is awaiting review. You can edit your profile while you wait."
+              : "Complete your profile to request campus approval."}{" "}
+            <button onClick={() => open(entry)}>{entry}</button>
+          </aside>
+        )}
+        {live && inbox ? (
+          <section>
+            <h2>Referral requests</h2>
+            <button className="plain" onClick={() => view(false)}>
+              Back to directory
+            </button>
+            {!data?.requests?.length && <p>No requests yet.</p>}
+            {data?.requests?.map((r) => (
+              <article key={r.id}>
+                <small>
+                  {r.incoming ? "RECEIVED" : "SENT"} · {r.status}
+                </small>
+                <h3>{r.name}</h3>
+                <p>{r.note}</p>
+                <a href={r.job} target="_blank" rel="noreferrer">
+                  {new URL(r.job).hostname} · Job posting
+                </a>
+                {r.status === "pending" &&
+                  (r.incoming ? ["accepted", "declined"] : ["withdrawn"]).map(
+                    (decision, i) => (
+                      <button
+                        key={decision}
+                        disabled={busy}
+                        onClick={() =>
+                          post({ action: "decide", id: r.id, decision })
+                        }
+                      >
+                        {r.incoming ? (i ? "Decline" : "Accept") : "Withdraw"}
+                      </button>
+                    ),
+                  )}
+              </article>
+            ))}
+          </section>
+        ) : (
+          <section id="directory">
+            <h2>Alumni directory</h2>
+            <div className="filters">
+              <Search size={20} />
+              <input
+                type="search"
+                aria-label="Search alumni"
+                placeholder="Search by name, company or role"
+                value={q}
+                onChange={(e) => {
+                  search(e.target.value);
+                  page(0);
+                }}
+              />
+              <select
+                aria-label="Campus"
+                value={campus}
+                onChange={(e) => {
+                  choose(e.target.value);
+                  page(0);
+                }}
+              >
+                <option value="">All NITs</option>
+                {options}
+              </select>
+              <label>
+                <input
+                  type="checkbox"
+                  checked={available}
+                  onChange={(e) => {
+                    toggle(e.target.checked);
+                    page(0);
+                  }}
+                />{" "}
+                Open to referrals
+              </label>
+            </div>
+            <p className="note">
+              {live
+                ? "Only alumni who opted in appear here."
+                : "Preview with fictional profiles. Campus approval unlocks real members and referral requests."}
+            </p>
+            <div id="cards">
+              {people.map((p) => (
+                <article key={p.id}>
+                  <b>
+                    {p.name
+                      .split(/\s+/)
+                      .slice(0, 2)
+                      .map((n) => n[0])
+                      .join("")}
+                  </b>
+                  <small>{live ? "VERIFIED CAMPUS" : "SAMPLE"}</small>
+                  <h3>{p.name}</h3>
+                  <p>
+                    {p.role} at {p.company}
+                  </p>
+                  <p>NIT {p.campus}</p>
+                  <strong>
+                    {p.accepting ? "Open to referrals" : "Networking only"}
+                  </strong>
+                  {p.linkedin && (
+                    <a href={p.linkedin} target="_blank" rel="noreferrer">
+                      LinkedIn
+                    </a>
+                  )}
+                  {p.github && (
+                    <a href={p.github} target="_blank" rel="noreferrer">
+                      GitHub
+                    </a>
+                  )}
+                  {p.accepting && (
+                    <button
+                      onClick={() =>
+                        open(live ? "Request referral" : "Preview request", p)
+                      }
+                    >
+                      {live ? "Request referral" : "Preview request"}
+                    </button>
+                  )}
+                </article>
+              ))}
+              {!people.length && (
+                <p>
+                  No matching alumni yet. Try another campus or search term.
+                </p>
+              )}
+            </div>
+            {live && offset > 0 && (
+              <button onClick={() => page(offset - 24)}>Previous</button>
+            )}
+            {live && data?.more && (
+              <button onClick={() => page(offset + 24)}>Next</button>
+            )}
+          </section>
+        )}
+        <section id="resources">
+          <h2>Official campus links</h2>
+          <p>Explore resources maintained by the institutes.</p>
+          <div id="links">
+            {resources.map((r) => (
+              <a key={r.url} href={r.url} target="_blank" rel="noreferrer">
+                NIT {r.campus} · {r.title}
+              </a>
+            ))}
+          </div>
+        </section>
+      </main>
+      <dialog ref={modal} onCancel={() => show("")}>
+        <button
+          id="close"
+          aria-label="Close"
+          onClick={() => {
+            modal.current?.close();
+            show("");
+          }}
+        >
+          <X size={18} />
+        </button>
+        <h2>{mode}</h2>
+        <form key={mode} onSubmit={submit}>
+          {mode === "Join network" && (
+            <label>
+              Full name
+              <input name="name" required maxLength={90} />
+            </label>
+          )}
+          {["Join network", "Sign in"].includes(mode) && (
+            <>
+              <label>
+                Email
+                <input type="email" name="email" required />
+              </label>
+              <label>
+                Password (10+ characters)
+                <input
+                  name="password"
+                  type="password"
+                  required
+                  minLength={10}
+                />
+              </label>
+            </>
+          )}
+          {mode === "My profile" && (
+            <>
+              <label>
+                Full name
+                <input name="name" required defaultValue={me?.name} />
+              </label>
+              <label>
+                Campus
+                <select name="campus" required defaultValue={me?.campus || ""}>
+                  <option value="">Select your institute</option>
+                  {options}
+                </select>
+              </label>
+              <label>
+                Membership
+                <select
+                  name="kind"
+                  value={kind}
+                  onChange={(e) => change(e.target.value)}
+                >
+                  <option value="alumni">Alumni</option>
+                  <option value="student">Student</option>
+                </select>
+              </label>
+              <label>
+                {kind === "student" ? "Branch" : "Role"}
+                <input name="role" required defaultValue={me?.role} />
+              </label>
+              <label>
+                {kind === "student" ? "Graduation year" : "Company"}
+                <input name="company" required defaultValue={me?.company} />
+              </label>
+              <label>
+                LinkedIn URL
+                <input type="url" name="linkedin" defaultValue={me?.linkedin} />
+              </label>
+              <label>
+                GitHub URL
+                <input type="url" name="github" defaultValue={me?.github} />
+              </label>
+              {kind === "alumni" && (
+                <>
+                  <label>
+                    <input
+                      type="checkbox"
+                      name="listed"
+                      defaultChecked={me?.listed}
+                    />{" "}
+                    List me for approved members
+                  </label>
+                  <label>
+                    <input
+                      type="checkbox"
+                      name="accepting"
+                      defaultChecked={me?.accepting}
+                    />{" "}
+                    Accept referral requests when listed
+                  </label>
+                </>
+              )}
+              <p className="note">
+                Changing name, campus or membership requires a new review.
+              </p>
+            </>
+          )}
+          {selected && (
+            <>
+              <p>
+                To {selected.name} at {selected.company}
+              </p>
+              <label>
+                Job posting
+                <input type="url" name="job" placeholder="https://" required />
+              </label>
+              <label>
+                Message
+                <textarea
+                  name="note"
+                  required
+                  rows={5}
+                  maxLength={700}
+                  defaultValue={
+                    "Hi " +
+                    selected.name.split(" ")[0] +
+                    ", I’m interested in [role]. My experience in [skill] matches the position. Would you consider referring me?"
+                  }
+                />
+              </label>
+            </>
+          )}
+          {error && <p role="alert">{error}</p>}
+          {mode === "Preview request" ? (
+            <p>Fictional profile. No message can be sent.</p>
+          ) : (
+            <button disabled={busy}>
+              {busy
+                ? "Working…"
+                : mode === "My profile"
+                  ? "Save profile"
+                  : mode}
+            </button>
+          )}
+        </form>
+      </dialog>
+    </>
+  );
+}
