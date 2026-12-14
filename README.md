@@ -1,5 +1,9 @@
 # NIT Alumni Network
 
+## Run the local preview
+
+Use Node 24. Run `npm run dev` and open http://127.0.0.1:4173. Run `npm test` for the domain and catalogue tests. The UI uses six fictional examples and one browser-local profile. The campus API serves official resource links. No personal data is imported. The database and hosted stack below describe the next implementation phase.
+
 ## Product plan
 
 A student searching for a design role at a company should be able to find a willing graduate from any NIT, read their professional profile and make one specific request. The graduate can decline privately or accept an introduction. Acceptance does not guarantee an employer referral.
@@ -41,4 +45,4 @@ Keep route handlers thin. A module owns writes to its tables and exposes operati
 
 ## Starter status
 
-Run `npm test` from this folder with Node 24. No installation or external database is required. The starter includes a SQLite schema, two read queries, social link validation, a request decision policy and three tests. It has no running web UI, authentication integration, production migration runner or deployed API. The tests use synthetic data in memory. Treat the release checks above as remaining work.
+Run `npm test` from this folder with Node 24. No installation or external database is required. The starter includes a SQLite schema, two read queries, social link validation, a request decision policy and four tests. It has no authentication integration, production migration runner or deployed API. The tests use synthetic data in memory. Treat the release checks above as remaining work.

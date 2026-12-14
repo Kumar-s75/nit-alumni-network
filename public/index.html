@@ -1,0 +1,19 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>NIT Alumni Network</title><link rel="stylesheet" href="/style.css"><script defer src="/app.js"></script></head>
+<body><header><nav><strong><span>✳</span> NIT Alumni Network</strong><a href="#directory">Find alumni</a><a href="#resources">Campus links</a><button id="join">Add my profile</button></nav></header>
+<main><section class="hero"><div><small>ACROSS 31 NITs</small><h1>Find your <em>NIT network.</em></h1><p>Connect with alumni for career advice and job referrals.</p></div><img src="/campus.svg" alt=""></section>
+<section id="directory"><h2>Alumni directory</h2>
+<div class="filters"><input type="search" id="search" aria-label="Search alumni" placeholder="Search by name, company or role"><select id="campus" aria-label="Campus"><option value="">All NITs</option></select><label><input id="available" type="checkbox"> Open to referrals</label></div>
+<p class="note">Local preview · Sample profiles are fictional. Your profile stays in this browser.</p>
+<div id="cards"></div></section>
+<section id="resources"><h2>Official campus links</h2><p>Explore alumni resources maintained by each institute.</p><div id="links"></div></section></main>
+<dialog id="modal"><button id="close" aria-label="Close">×</button><h2 id="heading"></h2><form id="profile">
+<label>Full name<input required name="name" maxlength="60"></label>
+<label>Campus<select name="campus" required></select></label>
+<label>Role<input required name="role" maxlength="60"></label>
+<label>Company<input required name="company" maxlength="60"></label>
+<label>LinkedIn profile URL<input type="url" required name="url" placeholder="https://www.linkedin.com/in/…"></label>
+<label><input type="checkbox" name="open"> Open to referrals</label>
+<button>Save in this browser</button><button type="button" id="remove">Remove my profile</button></form>
+<div id="draft"><p>Practice only. No message will be sent.</p><textarea rows="7" aria-label="Request message"></textarea><button id="copy">Copy draft</button></div></dialog></body></html>
