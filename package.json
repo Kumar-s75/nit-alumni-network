@@ -1,1 +1,1 @@
-{"name":"nit-alumni-network","private":true,"type":"module","engines":{"node":">=24"},"scripts":{"test":"node --test tests/*.test.ts"}}
+{"name":"nit-alumni-network","private":true,"type":"module","engines":{"node":">=24"},"scripts":{"test":"node --test tests/*.test.ts","dev":"node --watch server.ts","start":"node server.ts"}}
