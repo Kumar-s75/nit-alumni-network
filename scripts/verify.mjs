@@ -30,6 +30,17 @@ try {
       .catch(() => false);
   }
   if (!ready) throw Error("Readiness failed");
+  for (const [path, heading] of [
+    ["/", "Alumni directory"],
+    ["/jobs", "Jobs &amp; internships"],
+    ["/review", "Campus review"],
+  ]) {
+    const response = await fetch(origin + path);
+    if (!response.ok || !(await response.text()).includes(heading))
+      throw Error("Invalid page " + path);
+  }
+  if ((await fetch(origin + "/api/jobs")).status !== 403)
+    throw Error("Guest access check failed");
   const child = spawn(
     process.execPath,
     ["--env-file=.env.local", "scripts/smoke.ts"],
