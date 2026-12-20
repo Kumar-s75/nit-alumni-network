@@ -86,7 +86,8 @@ export default function Home() {
       ctrl.abort();
     };
   }, [q, campus, available,saved,year, offset, refresh]);
-  const people = live
+  const pending=data?.requests?.filter(r=>r.incoming&&r.status==='pending').length||0
+ const people = live
     ? data?.people || []
     : samples.filter(
         (p) =>
@@ -169,7 +170,7 @@ export default function Home() {
               }}
             >
               <Inbox size={18} />
-              {inbox ? "Directory" : "Requests"}
+              {inbox ? "Directory" : pending?"Requests ("+pending+")":"Requests"}
             </button>
           )}
           {!data?.signed && (
