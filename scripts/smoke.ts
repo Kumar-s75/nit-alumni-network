@@ -149,6 +149,8 @@ try {
   await student({ ...request, listing: listing.id }, 409);
   await student({ ...request, listing: listing.id, job: item.url });
   await student(request, 409);
+  assert.equal((await student.endpoint(feed)).jobs[0].pending, true);
+  assert.equal((await student.endpoint(feed + "&soon=true")).jobs.length, 1);
   const incoming = (await alum()).requests[0];
   assert.ok(incoming.incoming);
   assert.ok(incoming.unread);
@@ -176,6 +178,10 @@ try {
   await student.endpoint("jobs", track, 404);
   await student({ ...block, enabled: false });
   await alum.endpoint("jobs", close);
+  assert.equal(
+    (await student.endpoint(feed + "&view=saved&soon=true")).jobs.length,
+    0,
+  );
   await student({ ...request, listing: listing.id, job: item.url }, 409);
   assert.equal((await student.endpoint(feed)).jobs.length, 0);
   assert.equal(
@@ -205,6 +211,8 @@ try {
   await alum.review(change);
   assert.equal((await student()).me.verified, false);
   await student(request, 403);
+  await student.endpoint("jobs", undefined, 403);
+  await student.endpoint("read", receipt, 403);
   await alum.review({ ...change, approved: true }, 409);
   const queue = await alum.review();
   const row = queue.members.find((p: { id: string }) => p.id === studentId);
