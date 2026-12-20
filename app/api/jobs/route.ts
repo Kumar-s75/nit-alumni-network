@@ -25,3 +25,35 @@ export async function GET(req: Request) {
     more: result.rows.length > 12,
   });
 }
+export async function POST(req: Request) {
+  if (!localWrite(req)) return fail("Invalid origin", 403);
+  const user = await member(req);
+  if (!user) return fail("Approval required", 403);
+  const body = await req.json().catch(() => null);
+  if (body?.action === "publish") {
+    if (!user.listed || user.kind !== "alumni")
+      return fail("Only listed alumni can post", 403);
+    const input = posting.safeParse(body);
+    if (!input.success)
+      return fail("Check " + input.error.issues[0].path[0] + " and try again.");
+    const b = input.data;
+    const result = await db.query(
+      `INSERT INTO jobs(owner,title,company,location,kind,mode,url,description,deadline) VALUES($1,$2,$3,$4,$5,$6,$7,$8,$9) ON CONFLICT DO NOTHING RETURNING id`,
+      [
+        user.id,
+        b.title,
+        b.company,
+        b.location,
+        b.kind,
+        b.mode,
+        b.url,
+        b.description,
+        b.deadline,
+      ],
+    );
+    return result.rowCount
+      ? reply(result.rows[0], 201)
+      : fail("Close the previous posting with this link first.", 409);
+  }
+  return fail("Unknown action");
+}
