@@ -1,4 +1,5 @@
 "use client";
+import {jobHost} from '../modules/referrals/job'
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { GraduationCap, Search, X, Inbox, LogOut } from "lucide-react";
 import { campuses, resources } from "../modules/directory/campuses";
@@ -52,7 +53,7 @@ export default function Home() {
     [available, toggle] = useState(false),
     [saved,setSaved]=useState(false),[year,setYear]=useState(''),[offset, page] = useState(0),
     [refresh, reload] = useState(0);
-  const [mode, show] = useState(""),
+  const [job,changeJob]=useState(''),[mode, show] = useState(""),
     [selected, select] = useState<Person>(),
     [kind, change] = useState("alumni"),
     [error, warn] = useState(""),
@@ -106,7 +107,7 @@ export default function Home() {
       );
   function open(title: string, p?: Person) {
     warn("");
-    select(p);
+    changeJob('');select(p);
     show(title);
     change(me?.kind || "alumni");
     modal.current?.showModal();
@@ -468,7 +469,7 @@ export default function Home() {
               </p>
               <label>
                 Job posting
-                <input type="url" name="job" placeholder="https://" required />
+                <input type="url" name="job" placeholder="https://" value={job} onChange={e=>changeJob(e.target.value)} required />{job&&<small>{jobHost(job)||'Use an HTTPS job link without embedded credentials.'}</small>}
               </label>
               <label>
                 Message

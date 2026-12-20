@@ -1,3 +1,4 @@
+import {jobHost} from '../../../modules/referrals/job'
 import { z } from "zod";
 import { auth, db } from "../../../lib/auth";
 import { campuses } from "../../../modules/directory/campuses";
@@ -38,7 +39,7 @@ const action = z.discriminatedUnion("action", [
       .string()
       .max(1024)
       .url()
-      .refine((v) => v.startsWith("https://")),
+      .refine((v) => !!jobHost(v)),
     note: z.string().trim().min(1).max(700),
   }),
   z.object({
