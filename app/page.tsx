@@ -2,7 +2,7 @@
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { GraduationCap, Search, X, Inbox, LogOut } from "lucide-react";
 import { campuses, resources } from "../modules/directory/campuses";
-type Person = {
+type Person = {branch?:string;graduation?:number;bio?:string;
   id: string;
   name: string;
   campus: string;
@@ -420,7 +420,7 @@ export default function Home() {
                 {kind === "student" ? "Graduation year" : "Company"}
                 <input name="company" required defaultValue={me?.company} />
               </label>
-              <label>
+              {kind==='alumni'&&<><label>Branch<input name="branch" maxLength={90} defaultValue={me?.branch}/></label><label>Graduation year<input type="number" name="graduation" min={1950} max={2100} defaultValue={me?.graduation}/></label></>}<label>
                 LinkedIn URL
                 <input type="url" name="linkedin" defaultValue={me?.linkedin} />
               </label>
