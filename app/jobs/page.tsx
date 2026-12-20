@@ -1,0 +1,92 @@
+"use client";
+import { useEffect, useState, type FormEvent } from "react";
+import { jobHost } from "../../modules/referrals/job";
+type Job = {
+  id: string;
+  title: string;
+  company: string;
+  location: string;
+  day: string;
+  kind: string;
+  mode: string;
+  url: string;
+  description: string;
+  name: string;
+  campus: string;
+  mine: boolean;
+  saved: boolean;
+  applied: boolean;
+  inactive: boolean;
+  accepting: boolean;
+  owner: string;
+};
+type Feed = { canPost: boolean; jobs: Job[]; more: boolean };
+export default function Board() {
+  const [data, set] = useState<Feed>(),
+    [error, warn] = useState(""),
+    [tick, refresh] = useState(0);
+  const [offset, page] = useState(0);
+  const params = new URLSearchParams({ offset: String(offset) }).toString();
+  useEffect(() => {
+    const ctrl = new AbortController();
+    set(undefined);
+    warn("");
+    const timer = setTimeout(async () => {
+      try {
+        const res = await fetch("/api/jobs?" + params, { signal: ctrl.signal });
+        const json = await res.json();
+        if (!res.ok) throw Error(json.error);
+        if (!ctrl.signal.aborted) set(json);
+      } catch (e) {
+        if (!ctrl.signal.aborted)
+          warn(e instanceof Error ? e.message : "Unable to load opportunities");
+      }
+    }, 200);
+    return () => {
+      clearTimeout(timer);
+      ctrl.abort();
+    };
+  }, [params, tick]);
+  return (
+    <main className="board">
+      <nav>
+        <a href="/">Alumni directory</a>
+        <button className="plain" onClick={() => refresh((n) => n + 1)}>
+          Refresh
+        </button>
+      </nav>
+      <h1>Jobs & internships</h1>
+      <p>
+        Opportunities shared by NIT alumni. Confirm the listing on the
+        employer’s website before applying.
+      </p>
+      {error && <p role="alert">{error}</p>}
+      {!data && !error && <p role="status">Loading opportunities…</p>}
+      {data && !data.jobs.length && (
+        <p role="status">No matching opportunities.</p>
+      )}
+      <section className="listings">
+        {data?.jobs.map((j) => (
+          <article key={j.id}>
+            <small>
+              {j.kind} · {j.mode}
+            </small>
+            <h2>{j.title}</h2>
+            <strong>
+              {j.company} · {j.location}
+            </strong>
+            <p>{j.description}</p>
+            <p>
+              Shared by {j.name} · NIT {j.campus}
+            </p>
+            {!j.inactive && (
+              <a href={j.url} target="_blank" rel="noreferrer">
+                Apply at {jobHost(j.url)}
+              </a>
+            )}
+          </article>
+        ))}
+      </section>
+    </main>
+  );
+}
