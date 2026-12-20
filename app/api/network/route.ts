@@ -60,7 +60,7 @@ export async function GET(req: Request) {
     100000,
     Math.max(0, parseInt(p.get("offset") || "0") || 0),
   );
-  const [directory, requests] = await Promise.all([
+  const [directory, requests, blocked] = await Promise.all([
     db.query(
       `SELECT id,name,company,role,campus,linkedin,github,accepting,branch,graduation,bio, EXISTS(SELECT 1 FROM saved WHERE owner=$1 AND target=profiles.id) AS saved FROM profiles
  WHERE NOT EXISTS(SELECT 1 FROM hidden_pairs WHERE viewer=$1 AND hidden=profiles.id) AND verified AND listed AND id<>$1 AND ($2='' OR campus=$2)
@@ -74,8 +74,9 @@ export async function GET(req: Request) {
  WHERE (r.sender=$1 OR r.recipient=$1) AND p.verified AND NOT EXISTS(SELECT 1 FROM hidden_pairs WHERE viewer=$1 AND hidden=p.id) ORDER BY r.created DESC LIMIT 100`,
       [id],
     ),
+    db.query("SELECT id,name FROM profiles JOIN blocks ON target=id WHERE actor=$1 ORDER BY name",[id]),
   ]);
-  return json({
+  return json({blocked:blocked.rows,
     signed: true,
     me,
     people: directory.rows.slice(0, 24),

@@ -21,7 +21,7 @@ type Referral = {
   job: string;
   note: string;
 };
-type Data = {
+type Data = {blocked?:{id:string,name:string}[];
   signed: boolean;
   me?: Profile;
   people?: Person[];
@@ -209,7 +209,7 @@ export default function Home() {
             <button onClick={() => open(entry)}>{entry}</button>
           </aside>
         )}
-        {live && inbox ? (
+        {live&&!!data?.blocked?.length&&<details><summary>Blocked members ({data.blocked.length})</summary>{data.blocked.map(p=><div className="toolbar" key={p.id}>{p.name}<button disabled={busy} onClick={()=>post({action:'block',target:p.id,enabled:false})}>Unblock</button></div>)}</details>}{live && inbox ? (
           <section>
             <h2>Referral requests</h2>
             <button className="plain" onClick={() => view(false)}>
