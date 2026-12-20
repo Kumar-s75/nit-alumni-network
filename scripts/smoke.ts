@@ -77,6 +77,13 @@ try {
   await student(decision, 409);
   await alum(decision);
   assert.equal((await student()).requests[0].status, "accepted");
+  const block={action:'block',target:grad.id,enabled:true}
+ await student(block)
+ assert.equal((await student()).people.some((p:{id:string})=>p.id===grad.id),false)
+ assert.equal((await alum()).requests.length,0)
+ await student(request,409)
+ await student({...block,enabled:false})
+ assert.equal((await alum()).requests.length,1)
   console.log(
     "PASS: registration, review, visibility, request, duplicate prevention, participant decisions",
   );
