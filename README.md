@@ -26,6 +26,10 @@ npm run review -- revoke member@example.org "Rourkela" alumni
 
 Use student or alumni and the exact campus label. Refresh after a review. Changes to name, campus or membership reset approval. Listing is optional. Never upload scraped contact records. Profiles from the browser-only prototype are not imported.
 
+## Reviewer dashboard
+
+An operator must first approve a reviewer and independently confirm their account ID. Run `npm run reviewer -- grant ACCOUNT_ID` with the production database configured. Use `remove` to revoke the role. No reviewer is provisioned automatically. This role covers all campuses and can see applicant emails, so reserve it for trusted network staff. The Review link opens /review. Staff cannot approve their own profile. The dashboard lists the most recent 20 decisions. A revoked user returns to the unapproved queue.
+
 ## Container deployment
 
 Use a managed PostgreSQL database in the application region. Configure DATABASE_URL with provider-required TLS, BETTER_AUTH_URL as the canonical HTTPS origin and BETTER_AUTH_SECRET as one stable secret across replicas. Inject at runtime from the hosting secret store. Do not copy local settings into the image.
