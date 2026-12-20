@@ -48,6 +48,7 @@ export default function Board() {
       if ("action" in body && body.action === "publish") {
         clearForm((n) => n + 1);
         choose("mine");
+        setSoon(false);
         page(0);
         search("");
         pickKind("");
@@ -102,7 +103,9 @@ export default function Board() {
     [kind, pickKind] = useState(""),
     [mode, pickMode] = useState("");
   const [view, choose] = useState("open");
+  const [soon, setSoon] = useState(false);
   const params = new URLSearchParams({
+    soon: String(soon),
     view,
     q,
     kind,
@@ -265,6 +268,17 @@ export default function Board() {
       {notice && <p role="status">{notice}</p>}
       {error && <p role="alert">{error}</p>}
       {!data && !error && <p role="status">Loading opportunities…</p>}
+      <label>
+        <input
+          type="checkbox"
+          checked={soon}
+          onChange={(e) => {
+            setSoon(e.target.checked);
+            page(0);
+          }}
+        />{" "}
+        Closing in the next 7 days
+      </label>
       {data && !data.jobs.length && (
         <p role="status">
           No matching opportunities.{" "}
@@ -275,6 +289,7 @@ export default function Board() {
               pickMode("");
               page(0);
               choose("open");
+              setSoon(false);
             }}
           >
             Show open roles

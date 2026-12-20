@@ -18,7 +18,7 @@ export async function GET(req: Request) {
  AND NOT EXISTS(SELECT 1 FROM hidden_pairs WHERE viewer=$1 AND hidden=j.owner)
  AND strpos(lower(j.company||' '||j.title||' '||j.location),lower($4))>0
  AND ($5='' OR j.kind=$5) AND ($6='' OR j.mode=$6)
- ORDER BY j.created DESC,j.id LIMIT 13 OFFSET $3`,
+ AND (NOT $8 OR (NOT j.closed AND j.deadline BETWEEN $2::date AND ($2::date+6))) ORDER BY CASE WHEN $8 THEN j.deadline END,j.created DESC,j.id LIMIT 13 OFFSET $3`,
     [
       user.id,
       indiaDay(),
@@ -27,6 +27,7 @@ export async function GET(req: Request) {
         (p.get(k) || "").trim().slice(0, 100),
       ),
       p.get("view") || "",
+      p.get("soon") === "true",
     ],
   );
   return reply({
