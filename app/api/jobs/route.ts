@@ -31,6 +31,7 @@ export async function GET(req: Request) {
     ],
   );
   return reply({
+    alumni: user.kind === "alumni",
     canPost: user.kind === "alumni" && user.listed,
     jobs: result.rows.slice(0, 12),
     more: result.rows.length > 12,
@@ -53,7 +54,7 @@ export async function POST(req: Request) {
       );
     const b = input.data;
     const result = await db.query(
-      `INSERT INTO jobs(owner,title,company,location,kind,mode,url,description,deadline) VALUES($1,$2,$3,$4,$5,$6,$7,$8,$9) ON CONFLICT DO NOTHING RETURNING id`,
+      `INSERT INTO jobs(owner,title,company,location,kind,mode,url,description,deadline) SELECT id,$2,$3,$4,$5,$6,$7,$8,$9 FROM profiles WHERE id=$1 AND verified AND listed AND kind='alumni' ON CONFLICT DO NOTHING RETURNING id`,
       [
         user.id,
         b.title,

@@ -23,7 +23,7 @@ type Job = {
   accepting: boolean;
   owner: string;
 };
-type Feed = { canPost: boolean; jobs: Job[]; more: boolean };
+type Feed = { alumni: boolean; canPost: boolean; jobs: Job[]; more: boolean };
 export default function Board() {
   const [data, set] = useState<Feed>(),
     [error, warn] = useState(""),
@@ -126,6 +126,7 @@ export default function Board() {
           permit(json.canPost);
         }
       } catch (e) {
+        if (!ctrl.signal.aborted) permit(false);
         if (!ctrl.signal.aborted)
           warn(e instanceof Error ? e.message : "Unable to load opportunities");
       }
@@ -200,6 +201,9 @@ export default function Board() {
           <option>On-site</option>
         </select>
       </div>
+      {data?.alumni && !allowed && (
+        <p>Enable directory listing in My profile to share an opportunity.</p>
+      )}
       {allowed && (
         <details>
           <summary>Post an opportunity</summary>
