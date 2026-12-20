@@ -179,7 +179,7 @@ export async function POST(req: Request) {
         if (!row || !mayDecide(id, row, b.decision))
           return error("Request cannot be updated.", 409);
         await client.query(
-          "UPDATE referrals SET status=$1 WHERE id=$2 AND status='pending'",
+          "UPDATE referrals SET status=$1,decided=now() WHERE id=$2 AND status='pending'",
           [b.decision, b.id],
         );
       }
