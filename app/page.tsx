@@ -116,11 +116,14 @@ export default function Home() {
       ctrl.abort();
     };
   }, [q, campus, available, saved, year, offset, refresh]);
-  const threads = data?.requests?.filter(
-    (r) =>
-      (direction === "all" || r.incoming === (direction === "received")) &&
-      (status === "all" || status === r.status),
-  );
+  const [onlyNew, showNew] = useState(false);
+  const threads = data?.requests
+    ?.filter((r) => !onlyNew || r.unread)
+    .filter(
+      (r) =>
+        (direction === "all" || r.incoming === (direction === "received")) &&
+        (status === "all" || status === r.status),
+    );
   const unread = data?.requests?.filter((r) => r.unread).length || 0;
   const pending =
     data?.requests?.filter((r) => r.incoming && r.status === "pending")
@@ -187,6 +190,7 @@ export default function Home() {
       }
       if ("action" in body && body.action === "request") {
         filterStatus("all");
+        showNew(false);
         filterDirection("sent");
         view(true);
       }
@@ -361,6 +365,24 @@ export default function Home() {
                   <option key={s}>{s}</option>
                 ))}
               </select>
+            </div>
+            <div className="toolbar">
+              <label>
+                <input
+                  type="checkbox"
+                  checked={onlyNew}
+                  onChange={(e) => showNew(e.target.checked)}
+                />{" "}
+                Unread only
+              </label>
+              {threads?.some((r) => r.unread) && (
+                <button
+                  disabled={busy}
+                  onClick={() => markRead(threads.filter((r) => r.unread))}
+                >
+                  Mark shown as read
+                </button>
+              )}
             </div>
             {!threads?.length && <p>No matching requests.</p>}
             {threads?.map((r) => (
