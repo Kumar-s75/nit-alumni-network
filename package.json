@@ -6,6 +6,7 @@
     "node": ">=24"
   },
   "scripts": {
+    "verify":"npm test && npm run typecheck && npm run build && node scripts/verify.mjs",
     "reviewer":"node --env-file-if-exists=.env.local scripts/reviewer.ts",
     "test": "node --test tests/*.test.ts",
     "dev": "next dev --webpack -p 4181",
