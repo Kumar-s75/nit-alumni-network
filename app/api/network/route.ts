@@ -61,11 +61,11 @@ export async function GET(req: Request) {
   );
   const [directory, requests] = await Promise.all([
     db.query(
-      `SELECT id,name,company,role,campus,linkedin,github,accepting,branch,graduation,bio FROM profiles
+      `SELECT id,name,company,role,campus,linkedin,github,accepting,branch,graduation,bio, EXISTS(SELECT 1 FROM saved WHERE owner=$1 AND target=profiles.id) AS saved FROM profiles
  WHERE verified AND listed AND id<>$1 AND ($2='' OR campus=$2)
  AND (NOT $3 OR accepting) AND strpos(lower(name||' '||company||' '||role||' '||campus||' '||branch),lower($4))>0
- AND ($6='' OR graduation::text=$6) ORDER BY name,id LIMIT 25 OFFSET $5`,
-      [id, campus, p.get("available") === "true", q, offset,p.get("year")||""],
+ AND (NOT $7 OR EXISTS(SELECT 1 FROM saved WHERE owner=$1 AND target=profiles.id)) AND ($6='' OR graduation::text=$6) ORDER BY name,id LIMIT 25 OFFSET $5`,
+      [id, campus, p.get("available") === "true", q, offset,p.get("year")||"",p.get("saved")==="true"],
     ),
     db.query(
       `SELECT r.*,p.name,p.campus, r.recipient=$1 AS incoming FROM referrals r
