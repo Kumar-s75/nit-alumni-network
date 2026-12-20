@@ -75,9 +75,9 @@ export default function Home() {
           { signal: ctrl.signal },
         );
         if (!res.ok) throw Error();
-        set(await res.json());
+        const value=await res.json();if(!ctrl.signal.aborted)set(value);
       } catch {
-        if (!ctrl.signal.aborted)
+        if(!ctrl.signal.aborted)set(undefined);if (!ctrl.signal.aborted)
           warn("Unable to load members. Refresh to retry.");
       }
     }, 180);
@@ -88,6 +88,11 @@ export default function Home() {
   }, [q, campus, available,saved,year, offset, refresh]);
   const threads=data?.requests?.filter(r=>(direction==='all'||r.incoming===(direction==='received'))&&(status==='all'||status===r.status))
  const pending=data?.requests?.filter(r=>r.incoming&&r.status==='pending').length||0
+ useEffect(()=>{
+ function sync(){if(document.visibilityState==='visible')reload(n=>n+1)}
+ document.addEventListener('visibilitychange',sync)
+ return ()=>document.removeEventListener('visibilitychange',sync)
+ },[])
  const people = live
     ? data?.people || []
     : samples.filter(
