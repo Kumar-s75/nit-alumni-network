@@ -210,6 +210,12 @@ export default function Home() {
       });
     return post({ ...f, action: "request", recipient: selected?.id });
   }
+  function markRead(items: Referral[]) {
+    return post(
+      items.map(({ id, status }) => ({ id, status })),
+      "/api/read",
+    );
+  }
   function block(target: string) {
     if (
       confirm(
@@ -364,6 +370,11 @@ export default function Home() {
                   {r.incoming ? "RECEIVED" : "SENT"} · {r.status}
                 </small>
                 <h3>{r.name}</h3>
+                {r.unread && (
+                  <button disabled={busy} onClick={() => markRead([r])}>
+                    Mark as read
+                  </button>
+                )}
                 <button
                   className="plain"
                   onClick={() => block(r.incoming ? r.sender : r.recipient)}
