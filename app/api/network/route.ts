@@ -11,6 +11,7 @@ const json = (data: unknown, status = 200) =>
 const error = (error: string, status = 400) => json({ error }, status);
 const field = z.string().trim().min(1).max(90);
 const action = z.discriminatedUnion("action", [
+ z.object({action:z.literal("block"),target:field,enabled:z.boolean()}),
  z.object({action:z.literal("bookmark"),target:field,save:z.boolean()}),
   z.object({
     action: z.literal("save"),
@@ -129,7 +130,24 @@ export async function POST(req: Request) {
         ).rowCount
       )
         return error("Campus approval required", 403);
-      if(b.action==='bookmark'){
+      if(b.action==='block'||b.action==='bookmark'||b.action==='request'){
+ const target=b.action==='request'?b.recipient:b.target
+ await client.query('SELECT pg_advisory_xact_lock(hashtextextended($1,0))',[JSON.stringify([id,target].sort())])
+ }
+ if(b.action==='block'){
+ if(id===b.target)return error('Choose another member')
+ const args=[id,b.target]
+ if(!b.enabled)await client.query('DELETE FROM blocks WHERE actor=$1 AND target=$2',args)
+ else{
+ const allowed=await client.query(`SELECT 1 FROM profiles WHERE id=$2 AND verified AND (listed OR EXISTS(SELECT 1 FROM referrals WHERE (sender=$1 AND recipient=$2) OR (sender=$2 AND recipient=$1)))`,args)
+ if(!allowed.rowCount)return error('Member unavailable',404)
+ await client.query('INSERT INTO blocks VALUES($1,$2) ON CONFLICT DO NOTHING',args)
+ await client.query('DELETE FROM saved WHERE (owner=$1 AND target=$2) OR (owner=$2 AND target=$1)',args)
+ await client.query(`UPDATE referrals SET status=CASE WHEN sender=$1 THEN 'withdrawn' ELSE 'declined' END,decided=now() WHERE status='pending' AND ((sender=$1 AND recipient=$2) OR (sender=$2 AND recipient=$1))`,args)
+ }
+ return json({ok:true})
+ }
+ if(b.action==='bookmark'){
  if(b.save)await client.query('INSERT INTO saved(owner,target) SELECT $1,id FROM profiles WHERE NOT EXISTS(SELECT 1 FROM hidden_pairs WHERE viewer=$1 AND hidden=$2) AND verified AND listed AND id=$2 AND id<>$1 ON CONFLICT DO NOTHING',[id,b.target])
  else await client.query('DELETE FROM saved WHERE owner=$1 AND target=$2',[id,b.target])
  return json({ok:true})
