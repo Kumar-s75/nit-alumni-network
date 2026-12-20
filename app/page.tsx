@@ -204,12 +204,12 @@ export default function Home() {
           <img src="/campus.svg" alt="" />
         </section>
         {error && !mode && <p role="alert">{error}</p>}
-        {data?.signed && !live && (
+        {live&&<div className="toolbar"><p>Signed in as {me?.name} · NIT {me?.campus} · {me?.kind}</p><button className="plain" onClick={()=>reload(n=>n+1)}>Refresh network</button></div>}{data?.signed && !live && (
           <aside>
             {me
               ? "Your campus affiliation is awaiting review. You can edit your profile while you wait."
               : "Complete your profile to request campus approval."}{" "}
-            <button onClick={() => open(entry)}>{entry}</button>
+            <button onClick={() => open(entry)}>{entry}</button><button onClick={()=>reload(n=>n+1)}>Check status</button>
           </aside>
         )}
         {live&&!!data?.blocked?.length&&<details><summary>Blocked members ({data.blocked.length})</summary>{data.blocked.map(p=><div className="toolbar" key={p.id}>{p.name}<button disabled={busy} onClick={()=>post({action:'block',target:p.id,enabled:false})}>Unblock</button></div>)}</details>}{live && inbox ? (
