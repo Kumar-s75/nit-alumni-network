@@ -11,6 +11,8 @@ Visitors see six fictional examples and two official campus links. Approved stud
 3. Run `npm run migrate`, then `npm run dev -- --hostname 127.0.0.1`. Open http://127.0.0.1:4181 using the exact configured origin. For limited file watchers use `WATCHPACK_POLLING=1500 npm run dev -- --hostname 127.0.0.1`.
 4. Alternatively run `npm run build` then `HOSTNAME=127.0.0.1 PORT=4181 node --env-file=.env.local .next/standalone/server.js`. Run only one server on this port.
 
+With port 4181 free and the development schema migrated, run `npm run verify` for unit tests, type checking, the production build and a temporary server that runs the integration suite. This exercises approval, revocation, saved profiles, search, referral permissions, limits and blocking. It uses the local database specified in .env.local.
+
 Run `npm test` and `npm run typecheck`. With the local server running, `npm run smoke` creates two disposable accounts, checks both sides of the referral flow and cleans them up. Run on a fresh development database with fewer than 24 listed members.
 
 ## Pilot review
@@ -42,8 +44,8 @@ docker run --rm -e DATABASE_URL -e BETTER_AUTH_URL -e BETTER_AUTH_SECRET nit-rel
 docker run --rm -p 3000:3000 -e DATABASE_URL -e BETTER_AUTH_URL -e BETTER_AUTH_SECRET nit-web
 ```
 
-Run the web image on a Node container service. Set the service port to 3000 or provide PORT. Keep HTTPS termination at the host. Use GET / for liveness. The web tier uses shared sessions and database rate limits. Budget four database connections per process plus release jobs. Use a managed pooler as replicas grow. Review generated auth changes and back up the database before releases. The initial schema script is idempotent. Add ordered migrations for future changes.
+Run the web image on a Node container service. Set the service port to 3000 or provide PORT. Keep HTTPS termination at the host. Use GET / for liveness and GET /api/ready for database readiness. The web tier uses shared sessions and database rate limits. Budget four database connections per process plus release jobs. Use a managed pooler as replicas grow. Review generated auth changes and back up the database before releases. Add new numbered SQL files in db/migrations. The runner takes a transaction lock and records checksums in network_versions. Editing an applied file stops migration.
 
 ## Before public launch
 
-Add mailbox verification and password recovery, reviewer audit history, report/block controls, explicit account deletion and a retention policy. The inbox currently shows the latest 100 requests. Search returns 24 results per page. Monitor query latency and add PostgreSQL trigram indexing when needed. Keep the pilot private while these controls are incomplete.
+Add mailbox verification and password recovery, abuse reporting, explicit account deletion and a retention policy. The inbox currently shows the latest 100 requests. Search returns 24 results per page. Monitor query latency and add PostgreSQL trigram indexing when needed. Keep the pilot private while these controls are incomplete.
