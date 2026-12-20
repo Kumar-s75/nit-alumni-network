@@ -57,7 +57,7 @@ export default function Home() {
     [kind, change] = useState("alumni"),
     [error, warn] = useState(""),
     [busy, lock] = useState(false),
-    [inbox, view] = useState(false);
+    [direction,filterDirection]=useState('all'),[status,filterStatus]=useState('all'),[inbox, view] = useState(false);
   const me = data?.me,
     live = !!me?.verified;
   useEffect(() => {
@@ -86,7 +86,8 @@ export default function Home() {
       ctrl.abort();
     };
   }, [q, campus, available,saved,year, offset, refresh]);
-  const pending=data?.requests?.filter(r=>r.incoming&&r.status==='pending').length||0
+  const threads=data?.requests?.filter(r=>(direction==='all'||r.incoming===(direction==='received'))&&(status==='all'||status===r.status))
+ const pending=data?.requests?.filter(r=>r.incoming&&r.status==='pending').length||0
  const people = live
     ? data?.people || []
     : samples.filter(
@@ -127,7 +128,7 @@ export default function Home() {
         set(undefined);
         view(false);
       }
-      if ("action" in body && body.action === "request") view(true);
+      if ("action" in body && body.action === "request"){filterStatus('all');filterDirection('sent');view(true)}
     } catch {
       warn("Unable to complete this action. Please retry.");
     } finally {
@@ -217,8 +218,8 @@ export default function Home() {
             <button className="plain" onClick={() => view(false)}>
               Back to directory
             </button>
-            {!data?.requests?.length && <p>No requests yet.</p>}
-            {data?.requests?.map((r) => (
+            <div className="toolbar"><select aria-label="Direction" value={direction} onChange={e=>filterDirection(e.target.value)}><option value="all">All requests</option><option value="received">Received</option><option value="sent">Sent</option></select><select aria-label="Decision" value={status} onChange={e=>filterStatus(e.target.value)}><option value="all">All statuses</option>{['pending','accepted','declined','withdrawn'].map(s=><option key={s}>{s}</option>)}</select></div>{!threads?.length&&<p>No matching requests.</p>}
+            {threads?.map((r) => (
               <article key={r.id}>
                 <small>
                   {r.incoming ? "RECEIVED" : "SENT"} · {r.status}
