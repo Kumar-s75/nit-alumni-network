@@ -146,7 +146,8 @@ try {
   await student({ ...request, job: "http://example.org" }, 400);
   await student({ ...request, recipient: (await student()).me.id }, 400);
   await student({ ...request, note: " " }, 400);
-  await student(request);
+  await student({ ...request, listing: listing.id }, 409);
+  await student({ ...request, listing: listing.id, job: item.url });
   await student(request, 409);
   const incoming = (await alum()).requests[0];
   assert.ok(incoming.incoming);
@@ -166,6 +167,7 @@ try {
   await student.endpoint("jobs", track, 404);
   await student({ ...block, enabled: false });
   await alum.endpoint("jobs", close);
+  await student({ ...request, listing: listing.id, job: item.url }, 409);
   assert.equal((await student.endpoint(feed)).jobs.length, 0);
   assert.equal(
     (await student.endpoint(feed + "&view=saved")).jobs[0].inactive,
