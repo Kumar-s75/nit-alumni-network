@@ -58,7 +58,12 @@ try {
   assert.ok(
     (await student()).people.some((p: { id: string }) => p.id === grad.id),
   );
-  const request = {
+  const bookmark={action:'bookmark',target:grad.id,save:true}
+ await student(bookmark)
+ assert.equal((await student()).people.find((p:{id:string})=>p.id===grad.id).saved,true)
+ await student({...bookmark,save:false})
+ assert.equal((await student()).people.find((p:{id:string})=>p.id===grad.id).saved,false)
+ const request = {
     action: "request",
     recipient: grad.id,
     job: "https://example.com/job",
