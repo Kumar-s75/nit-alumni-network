@@ -22,8 +22,8 @@ async function member(index: number) {
     .getSetCookie()
     .map((c) => c.split(";")[0])
     .join("; ");
-  async function call(body?: object, status = 200) {
-    const res = await fetch(base + "/api/network", {
+  async function call(body?: object, status = 200, query="") {
+    const res = await fetch(base + "/api/network"+query, {
       method: body ? "POST" : "GET",
       headers: { ...headers, cookie },
       body: body ? JSON.stringify(body) : undefined,
@@ -31,7 +31,7 @@ async function member(index: number) {
     assert.equal(res.status, status, "network response " + res.status);
     return res.json();
   }
-  await call({
+  const profile={branch:"Instrumentation",graduation:2018,bio:"Mentoring graduates",
     action: "save",
     name,
     kind: index ? "alumni" : "student",
@@ -42,7 +42,7 @@ async function member(index: number) {
     github: "",
     listed: true,
     accepting: true,
-  });
+  };await call(profile);
   const pending = await call();
   assert.equal(pending.me.verified, false);
   assert.equal(pending.people, undefined);
@@ -55,7 +55,7 @@ async function member(index: number) {
  return res.json()
  }
  await review(undefined,403)
- return Object.assign(call,{review});
+ return Object.assign(call,{review,profile});
 }
 try {
   const student = await member(0),
@@ -64,6 +64,12 @@ try {
   assert.ok(
     (await student()).people.some((p: { id: string }) => p.id === grad.id),
   );
+  const match=await student(undefined,200,'?q='+tag+'&year=2018')
+ assert.equal(match.people[0].branch,'Instrumentation')
+ assert.equal((await student(undefined,200,'?q='+tag+'&year=2019')).people.length,0)
+ await alum({...alum.profile,listed:false})
+ assert.equal((await student(undefined,200,'?q='+tag)).people.length,0)
+ await alum(alum.profile)
   const bookmark={action:'bookmark',target:grad.id,save:true}
  await student(bookmark)
  assert.equal((await student()).people.find((p:{id:string})=>p.id===grad.id).saved,true)
