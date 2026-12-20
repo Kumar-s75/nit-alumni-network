@@ -3,7 +3,7 @@ import {useEffect,useState} from 'react'
 type Row={id:string,name:string,email:string,campus:string,kind:string,version:string,verified:boolean}
 export default function Review(){
  const [q,search]=useState(''),[list,choose]=useState('pending'),[offset,page]=useState(0),[tick,refresh]=useState(0)
- const [data,set]=useState<{members:Row[],more:boolean}>(),[message,warn]=useState(''),[busy,lock]=useState(false)
+ const [data,set]=useState<{members:Row[],more:boolean,history:{id:string,name:string,approved:boolean,created:string,staff:string}[]}>(),[message,warn]=useState(''),[busy,lock]=useState(false)
  useEffect(()=>{
  const controller=new AbortController()
  set(undefined)
@@ -35,5 +35,5 @@ export default function Review(){
  {data?.members.length===0&&<p>No matching members.</p>}
  {data?.members.map(r=><article key={r.id}><h3>{r.name}</h3><p>{r.email} · NIT {r.campus} · {r.kind}</p><button disabled={busy} onClick={()=>review(r)}>{r.verified?'Revoke access':'Approve affiliation'}</button></article>)}
  <div className="toolbar">{offset>0&&<button onClick={()=>page(offset-25)}>Previous</button>}{data?.more&&<button onClick={()=>page(offset+25)}>Next</button>}</div>
- </main>
+ {data&&<details><summary>Latest 20 decisions</summary>{data.history.map(h=><p key={h.id}>{new Date(h.created).toLocaleString()} · {h.name} · {h.approved?'Approved':'Revoked'} by {h.staff}</p>)}</details>}</main>
 }

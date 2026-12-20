@@ -13,7 +13,8 @@ export async function GET(req:Request){
  if(!id)return respond({error:'Reviewer access required'},403)
  const params=new URL(req.url).searchParams
  const rows=await db.query(`SELECT p.id,p.name,p.campus,p.kind,p.verified,u.email,p.xmin::text AS version FROM profiles p JOIN "user" u ON u.id=p.id WHERE p.id<>$1 AND p.verified=$2 AND strpos(lower(p.name||' '||u.email||' '||p.campus),lower($3))>0 ORDER BY p.name,p.id LIMIT 26 OFFSET $4`,[id,params.get('list')==='approved',(params.get('q')||'').slice(0,100),Math.min(100000,Math.max(0,parseInt(params.get('offset')||'0')||0))])
- return respond({members:rows.rows.slice(0,25),more:rows.rows.length>25})
+ const history=await db.query('SELECT reviews.id,p.name,approved,created,coalesce(staff.name,\'Operator\') AS staff FROM reviews JOIN profiles p ON p.id=member LEFT JOIN profiles staff ON staff.id=reviewer ORDER BY created DESC LIMIT 20')
+ return respond({history:history.rows,members:rows.rows.slice(0,25),more:rows.rows.length>25})
 }
 export async function POST(req:Request){
  if(!process.env.BETTER_AUTH_URL||req.headers.get('origin')!==new URL(process.env.BETTER_AUTH_URL).origin||req.headers.get('content-type')!=='application/json')return respond({error:'Invalid origin'},403)
