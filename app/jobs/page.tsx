@@ -277,6 +277,30 @@ export default function Board() {
                 Close posting
               </button>
             )}
+            {!j.mine && (
+              <button
+                disabled={busy}
+                aria-pressed={j.saved}
+                onClick={() => {
+                  if (
+                    j.saved &&
+                    j.applied &&
+                    !confirm("Remove this job and its application status?")
+                  )
+                    return;
+                  send(
+                    {
+                      action: j.saved ? "remove" : "track",
+                      id: j.id,
+                      applied: false,
+                    },
+                    j.saved ? "Removed from saved jobs." : "Saved privately.",
+                  );
+                }}
+              >
+                {j.saved ? "Remove from saved" : "Save job"}
+              </button>
+            )}
           </article>
         ))}
       </section>
