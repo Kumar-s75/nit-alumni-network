@@ -151,9 +151,18 @@ try {
   await student(request, 409);
   const incoming = (await alum()).requests[0];
   assert.ok(incoming.incoming);
+  assert.ok(incoming.unread);
+  assert.equal((await student()).requests[0].unread, false);
+  const receipt = [{ id: incoming.id, status: "pending" }];
+  await alum.endpoint("read", receipt);
+  assert.equal((await alum()).requests[0].unread, false);
   const decision = { action: "decide", id: incoming.id, decision: "accepted" };
   await student(decision, 409);
   await alum(decision);
+  assert.equal((await student.endpoint("read", receipt)).count, 0);
+  assert.equal((await student()).requests[0].unread, true);
+  await student.endpoint("read", [{ id: incoming.id, status: "accepted" }]);
+  assert.equal((await student()).requests[0].unread, false);
   assert.equal((await student()).requests[0].status, "accepted");
   const block = { action: "block", target: grad.id, enabled: true };
   await student(block);
