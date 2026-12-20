@@ -90,7 +90,7 @@ export default function Board() {
         }),
       });
       if (!res.ok) throw Error((await res.json()).error);
-      announce("Request sent. Follow up in Requests on the directory page.");
+      announce("Request sent. Follow up in Requests.");
       refresh((n) => n + 1);
     } catch (e) {
       warn(e instanceof Error ? e.message : "Unable to send request.");
@@ -140,6 +140,9 @@ export default function Board() {
     <main className="board">
       <nav>
         <a href="/">Alumni directory</a>
+        <a className="reviewLink" href="/?tab=requests">
+          Requests
+        </a>
         <button className="plain" onClick={() => refresh((n) => n + 1)}>
           Refresh
         </button>

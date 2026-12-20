@@ -116,6 +116,10 @@ export default function Home() {
       ctrl.abort();
     };
   }, [q, campus, available, saved, year, offset, refresh]);
+  useEffect(() => {
+    if (new URLSearchParams(window.location.search).get("tab") === "requests")
+      view(true);
+  }, []);
   const [onlyNew, showNew] = useState(false);
   const threads = data?.requests
     ?.filter((r) => !onlyNew || r.unread)
