@@ -12,9 +12,9 @@ export async function GET(req: Request) {
     Math.max(0, parseInt(p.get("offset") || "0") || 0),
   );
   const result = await db.query(
-    `SELECT j.*,j.deadline::text AS day,p.name,p.campus,p.accepting,j.owner=$1 AS mine,s.job IS NOT NULL AS saved,coalesce(s.applied,false) AS applied
+    `SELECT j.*,j.deadline::text AS day,(j.closed OR j.deadline<$2::date) AS inactive,p.name,p.campus,p.accepting,j.owner=$1 AS mine,s.job IS NOT NULL AS saved,coalesce(s.applied,false) AS applied
  FROM jobs j JOIN profiles p ON p.id=j.owner LEFT JOIN job_saves s ON s.job=j.id AND s.member=$1
- WHERE p.verified AND p.listed AND NOT j.closed AND j.deadline >= $2::date
+ WHERE p.verified AND CASE WHEN $7='mine' THEN j.owner=$1 WHEN $7='saved' THEN s.job IS NOT NULL AND p.listed WHEN $7='applied' THEN s.applied AND p.listed ELSE p.listed AND NOT j.closed AND j.deadline >= $2::date END
  AND NOT EXISTS(SELECT 1 FROM hidden_pairs WHERE viewer=$1 AND hidden=j.owner)
  AND strpos(lower(j.company||' '||j.title||' '||j.location),lower($4))>0
  AND ($5='' OR j.kind=$5) AND ($6='' OR j.mode=$6)
@@ -26,6 +26,7 @@ export async function GET(req: Request) {
       ...["q", "kind", "mode"].map((k) =>
         (p.get(k) || "").trim().slice(0, 100),
       ),
+      p.get("view") || "",
     ],
   );
   return reply({
