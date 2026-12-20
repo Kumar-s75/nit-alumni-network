@@ -286,7 +286,7 @@ export default function Home() {
                 ? "Only alumni who opted in appear here."
                 : "Preview with fictional profiles. Campus approval unlocks real members and referral requests."}
             </p>
-            <div id="cards">
+            <div className="toolbar"><span role="status">{people.length} shown</span><button className="plain" onClick={()=>{search('');choose('');setYear('');toggle(false);page(0)}}>Clear filters</button></div><div id="cards">
               {people.map((p) => (
                 <article key={p.id}>
                   <b>
