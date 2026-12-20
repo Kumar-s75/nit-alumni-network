@@ -87,6 +87,13 @@ export default function Board() {
           </article>
         ))}
       </section>
+      <nav aria-label="Job pages">
+        {offset > 0 && (
+          <button onClick={() => page(offset - 12)}>Previous</button>
+        )}
+        {data && <p>Page {offset / 12 + 1}</p>}
+        {data?.more && <button onClick={() => page(offset + 12)}>Next</button>}
+      </nav>
     </main>
   );
 }
