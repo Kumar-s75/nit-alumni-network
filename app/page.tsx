@@ -298,7 +298,7 @@ export default function Home() {
             </p>
             <div className="toolbar">{live&&<label><input type="checkbox" checked={saved} onChange={e=>{setSaved(e.target.checked);page(0)}}/> Saved only</label>}<span role="status">{people.length} shown</span><button className="plain" onClick={()=>{setSaved(false);search('');choose('');setYear('');toggle(false);page(0)}}>Clear filters</button></div><div id="cards">
               {people.map((p) => (
-                <article key={p.id}>
+                <article className="profileCard" key={p.id}>
                   <b>
                     {p.name
                       .split(/\s+/)
@@ -307,7 +307,7 @@ export default function Home() {
                       .join("")}
                   </b>
                   <small>{live ? "VERIFIED CAMPUS" : "SAMPLE"}</small>
-                  <h3>{p.name}</h3>{live&&<button className="plain" onClick={()=>block(p.id)}>Block member</button>}{live&&<button disabled={busy} aria-pressed={!!p.saved} onClick={()=>post({action:'bookmark',target:p.id,save:!p.saved})}>{p.saved?'Remove from saved':'Save profile'}</button>}
+                  <h3>{p.name}</h3>{live&&<button disabled={busy} aria-pressed={!!p.saved} onClick={()=>post({action:'bookmark',target:p.id,save:!p.saved})}>{p.saved?'Remove from saved':'Save profile'}</button>}
                   <p>
                     {p.role} at {p.company}
                   </p>
@@ -334,7 +334,7 @@ export default function Home() {
                       {live ? "Request referral" : "Preview request"}
                     </button>
                   )}
-                </article>
+                {live&&<details><summary>Privacy options</summary><button className="plain" onClick={()=>block(p.id)}>Block member</button></details>}</article>
               ))}
               {!people.length && (
                 <p>
