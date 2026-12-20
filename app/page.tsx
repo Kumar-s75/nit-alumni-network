@@ -385,13 +385,13 @@ export default function Home() {
             <>
               <label>
                 Email
-                <input type="email" name="email" required />
+                <input type="email" autoComplete="email" name="email" required />
               </label>
               <label>
                 Password (10+ characters)
                 <input
                   name="password"
-                  type="password"
+                  type="password" autoComplete={mode==="Sign in"?"current-password":"new-password"}
                   required
                   minLength={10}
                 />
@@ -432,11 +432,11 @@ export default function Home() {
               </label>
               {kind==='alumni'&&<><label>Introduction<textarea name="bio" maxLength={300} defaultValue={me?.bio} placeholder="What can you help with?"/></label><label>Branch<input name="branch" maxLength={90} defaultValue={me?.branch}/></label><label>Graduation year<input type="number" name="graduation" min={1950} max={2100} defaultValue={me?.graduation}/></label></>}<label>
                 LinkedIn URL
-                <input type="url" name="linkedin" defaultValue={me?.linkedin} />
+                <input type="url" placeholder="https://www.linkedin.com/in/your-name" name="linkedin" defaultValue={me?.linkedin} />
               </label>
               <label>
                 GitHub URL
-                <input type="url" name="github" defaultValue={me?.github} />
+                <input type="url" placeholder="https://github.com/username" name="github" defaultValue={me?.github} />
               </label>
               {kind === "alumni" && (
                 <>

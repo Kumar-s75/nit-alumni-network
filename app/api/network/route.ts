@@ -97,7 +97,7 @@ export async function POST(req: Request) {
   if (!id) return error("Sign in first", 401);
   const parsed = action.safeParse(await req.json().catch(() => null));
   if (!parsed.success)
-    return error("Check required fields, message length and profile URLs.");
+    return error("Check this field — "+String(parsed.error.issues[0]?.path[0]||"form")+". Use full HTTPS links and fill required fields.");
   const b = parsed.data;
   if (b.action === "save") {
     const listed = b.kind === "alumni" && b.listed;
