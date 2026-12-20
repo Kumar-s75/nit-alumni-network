@@ -66,6 +66,33 @@ export default function Board() {
       "Opportunity published.",
     );
   }
+  async function request(e: FormEvent<HTMLFormElement>, j: Job) {
+    e.preventDefault();
+    lock(true);
+    warn("");
+    announce("");
+    try {
+      const note = new FormData(e.currentTarget).get("note");
+      const res = await fetch("/api/network", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          action: "request",
+          recipient: j.owner,
+          job: j.url,
+          note,
+          listing: j.id,
+        }),
+      });
+      if (!res.ok) throw Error((await res.json()).error);
+      announce("Request sent. Follow up in Requests on the directory page.");
+      refresh((n) => n + 1);
+    } catch (e) {
+      warn(e instanceof Error ? e.message : "Unable to send request.");
+    } finally {
+      lock(false);
+    }
+  }
   const [offset, page] = useState(0);
   const [q, search] = useState(""),
     [kind, pickKind] = useState(""),
@@ -329,6 +356,24 @@ export default function Board() {
               >
                 {j.applied ? "Undo applied status" : "Mark as applied"}
               </button>
+            )}
+            {j.accepting && !j.inactive && !j.mine && (
+              <details>
+                <summary>Request a referral</summary>
+                <form onSubmit={(e) => request(e, j)}>
+                  <label>
+                    Message for {j.name}
+                    <textarea
+                      rows={5}
+                      name="note"
+                      required
+                      maxLength={700}
+                      placeholder="Describe your experience and fit for this role."
+                    />
+                  </label>
+                  <button disabled={busy}>Send request</button>
+                </form>
+              </details>
             )}
           </article>
         ))}
