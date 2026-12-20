@@ -25,6 +25,7 @@ type Profile = Person & {
   listed: boolean;
 };
 type Referral = {
+  unread: boolean;
   contact?: string;
   created: string;
   decided?: string;
@@ -120,6 +121,7 @@ export default function Home() {
       (direction === "all" || r.incoming === (direction === "received")) &&
       (status === "all" || status === r.status),
   );
+  const unread = data?.requests?.filter((r) => r.unread).length || 0;
   const pending =
     data?.requests?.filter((r) => r.incoming && r.status === "pending")
       .length || 0;
@@ -252,8 +254,8 @@ export default function Home() {
               <Inbox size={18} />
               {inbox
                 ? "Directory"
-                : pending
-                  ? "Requests (" + pending + ")"
+                : unread
+                  ? "Requests (" + unread + ")"
                   : "Requests"}
             </button>
           )}
@@ -327,6 +329,9 @@ export default function Home() {
         {live && inbox ? (
           <section>
             <h2>Referral requests</h2>
+            <p role="status">
+              {unread} unread · {pending} awaiting your decision
+            </p>
             <button className="plain" onClick={() => view(false)}>
               Back to directory
             </button>
@@ -353,7 +358,8 @@ export default function Home() {
             </div>
             {!threads?.length && <p>No matching requests.</p>}
             {threads?.map((r) => (
-              <article key={r.id}>
+              <article key={r.id} className={r.unread ? "unread" : ""}>
+                {r.unread && <strong>New update</strong>}
                 <small>
                   {r.incoming ? "RECEIVED" : "SENT"} · {r.status}
                 </small>

@@ -465,3 +465,9 @@ nav a {
   color: #194c3e;
   font-weight: 600;
 }
+.unread {
+  border-left: 5px solid #28705a;
+}
+.unread > strong {
+  margin: 0 0 6px;
+}
