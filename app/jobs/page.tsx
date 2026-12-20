@@ -26,7 +26,15 @@ export default function Board() {
     [error, warn] = useState(""),
     [tick, refresh] = useState(0);
   const [offset, page] = useState(0);
-  const params = new URLSearchParams({ offset: String(offset) }).toString();
+  const [q, search] = useState(""),
+    [kind, pickKind] = useState(""),
+    [mode, pickMode] = useState("");
+  const params = new URLSearchParams({
+    q,
+    kind,
+    mode,
+    offset: String(offset),
+  }).toString();
   useEffect(() => {
     const ctrl = new AbortController();
     set(undefined);
@@ -60,6 +68,43 @@ export default function Board() {
         Opportunities shared by NIT alumni. Confirm the listing on the
         employer’s website before applying.
       </p>
+      <div className="toolbar">
+        <input
+          type="search"
+          value={q}
+          aria-label="Find opportunities"
+          placeholder="Title, company or city"
+          onChange={(e) => {
+            search(e.target.value);
+            page(0);
+          }}
+        />
+        <select
+          value={kind}
+          aria-label="Opportunity type"
+          onChange={(e) => {
+            pickKind(e.target.value);
+            page(0);
+          }}
+        >
+          <option value="">Jobs and internships</option>
+          <option>Job</option>
+          <option>Internship</option>
+        </select>
+        <select
+          aria-label="Workplace"
+          value={mode}
+          onChange={(e) => {
+            pickMode(e.target.value);
+            page(0);
+          }}
+        >
+          <option value="">Any workplace</option>
+          <option>Hybrid</option>
+          <option>Remote</option>
+          <option>On-site</option>
+        </select>
+      </div>
       {error && <p role="alert">{error}</p>}
       {!data && !error && <p role="status">Loading opportunities…</p>}
       {data && !data.jobs.length && (
