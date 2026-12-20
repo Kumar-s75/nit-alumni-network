@@ -94,6 +94,11 @@ try {
     url: "https://example.org/jobs/" + tag,
   };
   await student.endpoint("jobs", item, 403);
+  await alum.endpoint(
+    "jobs",
+    { ...item, deadline: indiaDay(new Date(), -1) },
+    400,
+  );
   const listing = await alum.endpoint("jobs", item, 201);
   await alum.endpoint("jobs", item, 409);
   const feed = "jobs?q=" + tag;
@@ -115,6 +120,8 @@ try {
     0,
   );
   await alum({ ...alum.profile, listed: false });
+  assert.equal((await student.endpoint(feed)).jobs.length, 0);
+  await alum.endpoint("jobs", item, 403);
   assert.equal((await student(undefined, 200, "?q=" + tag)).people.length, 0);
   await alum(alum.profile);
   const bookmark = { action: "bookmark", target: grad.id, save: true };
