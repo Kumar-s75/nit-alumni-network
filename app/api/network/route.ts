@@ -11,6 +11,7 @@ const json = (data: unknown, status = 200) =>
 const error = (error: string, status = 400) => json({ error }, status);
 const field = z.string().trim().min(1).max(90);
 const action = z.discriminatedUnion("action", [
+ z.object({action:z.literal("bookmark"),target:field,save:z.boolean()}),
   z.object({
     action: z.literal("save"),
     name: field, branch:z.string().trim().max(90).default(''),graduation:z.preprocess(v=>v===''||v==null?null:v,z.coerce.number().int().min(1950).max(2100).nullable()),bio:z.string().trim().max(300).default(''),
@@ -128,7 +129,12 @@ export async function POST(req: Request) {
         ).rowCount
       )
         return error("Campus approval required", 403);
-      if (b.action === "request") {
+      if(b.action==='bookmark'){
+ if(b.save)await client.query('INSERT INTO saved(owner,target) SELECT $1,id FROM profiles WHERE verified AND listed AND id=$2 AND id<>$1 ON CONFLICT DO NOTHING',[id,b.target])
+ else await client.query('DELETE FROM saved WHERE owner=$1 AND target=$2',[id,b.target])
+ return json({ok:true})
+ }
+ if (b.action === "request") {
         if (id === b.recipient) return error("Choose another member");
         const recent = await client.query(
           "SELECT count(*)::int AS n FROM referrals WHERE sender=$1 AND created>now()-interval '24 hours'",
