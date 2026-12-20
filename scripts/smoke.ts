@@ -1,8 +1,8 @@
 import assert from "node:assert/strict";
 import { db } from "../lib/auth.ts";
-const base = "http://127.0.0.1:4181";
+const base = process.env.BETTER_AUTH_URL || "";
 if (
-  process.env.BETTER_AUTH_URL !== base ||
+  !/^http:\/\/127\.0\.0\.1:\d+$/.test(base) ||
   !process.env.DATABASE_URL?.endsWith("/nit_alumni_dev")
 )
   throw Error("Local dev database only");

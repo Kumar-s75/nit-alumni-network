@@ -3,8 +3,11 @@ import { once } from "node:events";
 import { setTimeout as wait } from "node:timers/promises";
 import { createServer } from "node:net";
 const probe = createServer();
-probe.listen(4181, "127.0.0.1");
+probe.listen(0, "127.0.0.1");
 await once(probe, "listening");
+const port = String(probe.address().port);
+const origin = "http://127.0.0.1:" + port;
+process.env.BETTER_AUTH_URL = origin;
 probe.close();
 await once(probe, "close");
 const server = spawn(
@@ -12,7 +15,7 @@ const server = spawn(
   ["--env-file=.env.local", ".next/standalone/server.js"],
   {
     stdio: "inherit",
-    env: { ...process.env, PORT: "4181", HOSTNAME: "127.0.0.1" },
+    env: { ...process.env, PORT: port, HOSTNAME: "127.0.0.1" },
   },
 );
 try {
@@ -20,7 +23,7 @@ try {
   for (let i = 0; i < 40 && !ready; i++) {
     if (server.exitCode !== null) throw Error("Server stopped");
     await wait(250);
-    ready = await fetch("http://127.0.0.1:4181/api/ready", {
+    ready = await fetch(origin + "/api/ready", {
       signal: AbortSignal.timeout(2000),
     })
       .then((r) => r.ok)
