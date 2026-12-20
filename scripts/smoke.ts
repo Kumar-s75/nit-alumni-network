@@ -102,6 +102,12 @@ try {
     (await student.endpoint(feed + "&kind=Internship")).jobs.length,
     0,
   );
+  const track = { action: "track", id: listing.id, applied: true };
+  await student.endpoint("jobs", track);
+  assert.equal((await student.endpoint(feed + "&view=applied")).jobs.length, 1);
+  assert.equal((await alum.endpoint(feed + "&view=saved")).jobs.length, 0);
+  const close = { action: "close", id: listing.id };
+  await student.endpoint("jobs", close, 404);
   const match = await student(undefined, 200, "?q=" + tag + "&year=2018");
   assert.equal(match.people[0].branch, "Instrumentation");
   assert.equal(
@@ -149,7 +155,17 @@ try {
   );
   assert.equal((await alum()).requests.length, 0);
   await student(request, 409);
+  assert.equal((await student.endpoint(feed)).jobs.length, 0);
+  await student.endpoint("jobs", track, 404);
   await student({ ...block, enabled: false });
+  await alum.endpoint("jobs", close);
+  assert.equal((await student.endpoint(feed)).jobs.length, 0);
+  assert.equal(
+    (await student.endpoint(feed + "&view=saved")).jobs[0].inactive,
+    true,
+  );
+  await student.endpoint("jobs", { action: "remove", id: listing.id });
+  assert.equal((await student.endpoint(feed + "&view=saved")).jobs.length, 0);
   assert.equal((await alum()).requests.length, 1);
   for (let i = 0; i < 2; i++) {
     await student(request);
