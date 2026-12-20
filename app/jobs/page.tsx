@@ -3,6 +3,7 @@ import { useEffect, useState, type FormEvent } from "react";
 import { indiaDay } from "../../modules/jobs/dates";
 import { jobHost } from "../../modules/referrals/job";
 type Job = {
+  pending: boolean;
   id: string;
   title: string;
   company: string;
@@ -357,7 +358,8 @@ export default function Board() {
                 {j.applied ? "Undo applied status" : "Mark as applied"}
               </button>
             )}
-            {j.accepting && !j.inactive && !j.mine && (
+            {j.pending && <p>Request pending with {j.name}</p>}
+            {!j.pending && j.accepting && !j.inactive && !j.mine && (
               <details>
                 <summary>Request a referral</summary>
                 <form onSubmit={(e) => request(e, j)}>
