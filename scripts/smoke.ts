@@ -84,6 +84,14 @@ try {
  await student(request,409)
  await student({...block,enabled:false})
  assert.equal((await alum()).requests.length,1)
+  for(let i=0;i<2;i++){
+ await student(request)
+ const latest=(await student()).requests[0]
+ await student({action:'decide',decision:'withdrawn',id:latest.id})
+ await alum({action:'decide',decision:'accepted',id:latest.id},409)
+ }
+ assert.equal((await student()).remaining,0)
+ await student(request,429)
   console.log(
     "PASS: registration, review, visibility, request, duplicate prevention, participant decisions",
   );
