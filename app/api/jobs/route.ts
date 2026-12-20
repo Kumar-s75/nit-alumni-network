@@ -55,5 +55,16 @@ export async function POST(req: Request) {
       ? reply(result.rows[0], 201)
       : fail("Close the previous posting with this link first.", 409);
   }
+  const id = z.string().uuid().safeParse(body?.id);
+  if (!id.success) return fail("Select a posting");
+  if (body.action === "close") {
+    const result = await db.query(
+      "UPDATE jobs SET closed=true WHERE id=$1 AND owner=$2 AND NOT closed",
+      [id.data, user.id],
+    );
+    return result.rowCount
+      ? reply({ ok: true })
+      : fail("Posting unavailable", 404);
+  }
   return fail("Unknown action");
 }
