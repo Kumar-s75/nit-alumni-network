@@ -4,6 +4,14 @@ Next.js App Router • TypeScript • Better Auth • PostgreSQL • Node 24
 
 Visitors see six fictional examples and two official campus links. Approved students and graduates search across 31 campus options. Graduates control listing and referral availability. Requests have a private inbox and outbox, with acceptance, decline and withdrawal. Acceptance records an introduction decision only. No employer submission or email is sent.
 
+## Jobs and internships
+
+Open /jobs after campus approval. Listed alumni can publish roles and internships with an employer URL, a description and an inclusive deadline from today through day 180 in India time. Use My posts to close a role. Close an expired listing before posting the same URL again.
+
+Filter by title, employer, city, role type or working arrangement. The seven-day filter includes today and orders by nearest deadline. Apply opens the external website. Mark as applied privately records your progress. It never submits an application. Saved and applied views retain closed listings while the poster remains eligible and visible.
+
+Members can ask available alumni for a referral directly from a posting. The existing daily limit and pending-pair rule apply. Requests shows new incoming requests, decisions and withdrawals on refresh. Mark as read changes only your own view. The unread count covers the latest 100 visible requests. No email or push notification is sent.
+
 ## Local setup
 
 1. Install Node 24 and PostgreSQL. Create an empty database with `createdb nit_alumni_dev`. Use a dedicated development database.
@@ -11,7 +19,7 @@ Visitors see six fictional examples and two official campus links. Approved stud
 3. Run `npm run migrate`, then `npm run dev -- --hostname 127.0.0.1`. Open http://127.0.0.1:4181 using the exact configured origin. For limited file watchers use `WATCHPACK_POLLING=1500 npm run dev -- --hostname 127.0.0.1`.
 4. Alternatively run `npm run build` then `HOSTNAME=127.0.0.1 PORT=4181 node --env-file=.env.local .next/standalone/server.js`. Run only one server on this port.
 
-With port 4181 free and the development schema migrated, run `npm run verify` for unit tests, type checking, the production build and a temporary server that runs the integration suite. This exercises approval, revocation, saved profiles, search, referral permissions, limits and blocking. It uses the local database specified in .env.local.
+With the development schema migrated, run `npm run verify` for unit tests, type checking, the production build and a temporary server on an automatically allocated loopback port that runs the integration suite. This exercises approval, revocation, saved profiles, search, referral permissions, limits, blocking, opportunity visibility, private tracking and unread updates. It uses the local database specified in .env.local.
 
 Run `npm test` and `npm run typecheck`. With the local server running, `npm run smoke` creates two disposable accounts, checks both sides of the referral flow and cleans them up. Run on a fresh development database with fewer than 24 listed members.
 
