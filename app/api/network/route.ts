@@ -89,9 +89,9 @@ export async function GET(req: Request) {
       ],
     ),
     db.query(
-      `SELECT r.*,CASE WHEN r.status='accepted' AND p.listed THEN p.linkedin END AS contact,p.name,p.campus, r.recipient=$1 AS incoming FROM referrals r
+      `SELECT r.*,((CASE WHEN r.status IN ('pending','withdrawn') THEN r.recipient ELSE r.sender END)=$1 AND NOT EXISTS(SELECT 1 FROM referral_reads WHERE member=$1 AND referral=r.id AND status=r.status)) AS unread,CASE WHEN r.status='accepted' AND p.listed THEN p.linkedin END AS contact,p.name,p.campus, r.recipient=$1 AS incoming FROM referrals r
  JOIN profiles p ON p.id=CASE WHEN r.sender=$1 THEN r.recipient ELSE r.sender END
- WHERE (r.sender=$1 OR r.recipient=$1) AND p.verified AND NOT EXISTS(SELECT 1 FROM hidden_pairs WHERE viewer=$1 AND hidden=p.id) ORDER BY r.created DESC LIMIT 100`,
+ WHERE (r.sender=$1 OR r.recipient=$1) AND p.verified AND NOT EXISTS(SELECT 1 FROM hidden_pairs WHERE viewer=$1 AND hidden=p.id) ORDER BY coalesce(r.decided,r.created) DESC,r.id LIMIT 100`,
       [id],
     ),
     db.query(
