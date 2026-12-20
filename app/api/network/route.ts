@@ -13,7 +13,7 @@ const field = z.string().trim().min(1).max(90);
 const action = z.discriminatedUnion("action", [
   z.object({
     action: z.literal("save"),
-    name: field,
+    name: field, branch:z.string().trim().max(90).default(''),graduation:z.preprocess(v=>v===''||v==null?null:v,z.coerce.number().int().min(1950).max(2100).nullable()),bio:z.string().trim().max(300).default(''),
     campus: field.refine((v) => campuses.includes(v)),
     kind: z.enum(["student", "alumni"]),
     role: field,
@@ -97,8 +97,8 @@ export async function POST(req: Request) {
   if (b.action === "save") {
     const listed = b.kind === "alumni" && b.listed;
     await db.query(
-      `INSERT INTO profiles(id,name,campus,kind,company,role,linkedin,github,listed,accepting) VALUES($1,$2,$3,$4,$5,$6,$7,$8,$9,$10)
- ON CONFLICT(id) DO UPDATE SET name=$2,campus=$3,kind=$4,company=$5,role=$6,linkedin=$7,github=$8,listed=$9,accepting=$10,
+      `INSERT INTO profiles(id,name,campus,kind,company,role,linkedin,github,listed,accepting,branch,graduation,bio) VALUES($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13)
+ ON CONFLICT(id) DO UPDATE SET branch=$11,graduation=$12,bio=$13,name=$2,campus=$3,kind=$4,company=$5,role=$6,linkedin=$7,github=$8,listed=$9,accepting=$10,
  verified=profiles.verified AND profiles.campus=$3 AND profiles.kind=$4 AND profiles.name=$2`,
       [
         id,
@@ -110,7 +110,7 @@ export async function POST(req: Request) {
         b.linkedin,
         b.github,
         listed,
-        listed && b.accepting,
+        listed && b.accepting,b.branch,b.graduation,b.bio,
       ],
     );
     return json({ ok: true });
