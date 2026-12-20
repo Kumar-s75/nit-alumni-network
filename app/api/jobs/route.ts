@@ -76,5 +76,26 @@ export async function POST(req: Request) {
       ? reply({ ok: true })
       : fail("Posting unavailable", 404);
   }
+  if (body.action === "remove") {
+    await db.query("DELETE FROM job_saves WHERE job=$1 AND member=$2", [
+      id.data,
+      user.id,
+    ]);
+    return reply({ ok: true });
+  }
+  if (body.action === "track" && typeof body.applied === "boolean") {
+    const result = await db.query(
+      `INSERT INTO job_saves(member,job,applied)
+ SELECT $1,j.id,$3 FROM jobs j JOIN profiles p ON p.id=j.owner
+ WHERE j.id=$2 AND p.listed AND p.verified AND j.owner<>$1
+ AND NOT EXISTS(SELECT 1 FROM hidden_pairs WHERE viewer=$1 AND hidden=j.owner)
+ AND ((NOT j.closed AND j.deadline >= $4::date) OR EXISTS(SELECT 1 FROM job_saves WHERE member=$1 AND job=j.id))
+ ON CONFLICT(member,job) DO UPDATE SET applied=excluded.applied`,
+      [user.id, id.data, body.applied, indiaDay()],
+    );
+    return result.rowCount
+      ? reply({ ok: true })
+      : fail("Posting unavailable", 404);
+  }
   return fail("Unknown action");
 }
