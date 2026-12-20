@@ -53,7 +53,7 @@ export default function Home() {
     [available, toggle] = useState(false),
     [saved,setSaved]=useState(false),[year,setYear]=useState(''),[offset, page] = useState(0),
     [refresh, reload] = useState(0);
-  const [job,changeJob]=useState(''),[mode, show] = useState(""),
+  const [length,setLength]=useState(0),[job,changeJob]=useState(''),[mode, show] = useState(""),
     [selected, select] = useState<Person>(),
     [kind, change] = useState("alumni"),
     [error, warn] = useState(""),
@@ -105,9 +105,10 @@ export default function Home() {
             .toLowerCase()
             .includes(q.trim().toLowerCase()),
       );
-  function open(title: string, p?: Person) {
+  function draft(p:Person){return 'Hi '+p.name.split(' ')[0]+', I’m '+(me?.name||'a fellow NIT member')+'. Would you consider referring me for this role at '+p.company+'? My relevant experience includes '}
+ function open(title: string, p?: Person) {
     warn("");
-    changeJob('');select(p);
+    setLength(p?draft(p).length:0);changeJob('');select(p);
     show(title);
     change(me?.kind || "alumni");
     modal.current?.showModal();
@@ -474,16 +475,12 @@ export default function Home() {
               <label>
                 Message
                 <textarea
-                  name="note"
+                  name="note" onChange={e=>setLength(e.target.value.length)}
                   required
                   rows={5}
                   maxLength={700}
-                  defaultValue={
-                    "Hi " +
-                    selected.name.split(" ")[0] +
-                    ", I’m interested in [role]. My experience in [skill] matches the position. Would you consider referring me?"
-                  }
-                />
+                  defaultValue={draft(selected)}
+                /><small>{700-length} characters remaining</small>
               </label>
             </>
           )}
