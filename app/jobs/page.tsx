@@ -18,6 +18,7 @@ type Job = {
   saved: boolean;
   applied: boolean;
   inactive: boolean;
+  closed: boolean;
   accepting: boolean;
   owner: string;
 };
@@ -264,6 +265,17 @@ export default function Board() {
               <a href={j.url} target="_blank" rel="noreferrer">
                 Apply at {jobHost(j.url)}
               </a>
+            )}
+            {j.mine && !j.closed && (
+              <button
+                disabled={busy}
+                onClick={() => {
+                  if (confirm("Close this posting for everyone?"))
+                    send({ action: "close", id: j.id }, "Posting closed.");
+                }}
+              >
+                Close posting
+              </button>
             )}
           </article>
         ))}
