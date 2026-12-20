@@ -160,7 +160,7 @@ export default function Home() {
  const entry = data?.signed ? "My profile" : "Join network";
   return (
     <>
-      <header>
+      <a className="skip" href="#content">Skip to content</a><header>
         <nav>
           <strong>
             <GraduationCap /> NIT Alumni Network
@@ -199,7 +199,7 @@ export default function Home() {
           )}
         </nav>
       </header>
-      <main>
+      <main id="content" tabIndex={-1}>
         <section className="hero">
           <div>
             <small>ACROSS 31 NITs</small>
@@ -362,9 +362,9 @@ export default function Home() {
           </div>
         </section>
       </main>
-      <dialog ref={modal} onCancel={() => show("")}>
+      <dialog aria-labelledby="dialogTitle" ref={modal} onCancel={() => show("")}>
         <button
-          id="close"
+          aria-label="Close dialog" id="close"
           aria-label="Close"
           onClick={() => {
             modal.current?.close();
@@ -373,7 +373,7 @@ export default function Home() {
         >
           <X size={18} />
         </button>
-        <h2>{mode}</h2>
+        <h2 id="dialogTitle">{mode}</h2>
         <form key={mode} onSubmit={submit}>
           {mode === "Join network" && (
             <label>

@@ -313,3 +313,4 @@ dialog {
 }
 .toolbar {display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin:12px 0}.filters{flex-wrap:wrap}.filters input{min-width:0}.filters input[type=number]{width:145px}.toolbar span{color:#45564f}
 nav a.reviewLink{display:inline}
+.skip{position:absolute;left:-10000px}.skip:focus{left:8px;top:8px;background:white;padding:12px;z-index:5}:focus-visible{outline:3px solid #176ea1;outline-offset:4px}summary{cursor:pointer;padding:12px 0}
