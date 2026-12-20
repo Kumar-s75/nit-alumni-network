@@ -13,7 +13,7 @@ type Person = {pending?:boolean;saved?:boolean;branch?:string;graduation?:number
   github?: string;
 };
 type Profile = Person & { verified: boolean; kind: string; listed: boolean };
-type Referral = {created:string;decided?:string;campus:string;sender:string;recipient:string;
+type Referral = {contact?:string;created:string;decided?:string;campus:string;sender:string;recipient:string;
   id: string;
   name: string;
   incoming: boolean;
@@ -225,7 +225,7 @@ export default function Home() {
                   {r.incoming ? "RECEIVED" : "SENT"} · {r.status}
                 </small>
                 <h3>{r.name}</h3><button className="plain" onClick={()=>block(r.incoming?r.sender:r.recipient)}>Block member</button>
-                <p>NIT {r.campus} · Sent {new Date(r.created).toLocaleDateString('en-IN')}{r.decided&&' · Updated '+new Date(r.decided).toLocaleDateString('en-IN')}</p><p>{r.note}</p>
+                <p>NIT {r.campus} · Sent {new Date(r.created).toLocaleDateString('en-IN')}{r.decided&&' · Updated '+new Date(r.decided).toLocaleDateString('en-IN')}</p><p>{r.note}</p>{r.contact&&<a href={r.contact} target="_blank" rel="noreferrer">Connect on LinkedIn</a>}
                 <a href={r.job} target="_blank" rel="noreferrer">
                   {new URL(r.job).hostname} · Job posting
                 </a>

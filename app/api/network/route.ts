@@ -69,7 +69,7 @@ export async function GET(req: Request) {
       [id, campus, p.get("available") === "true", q, offset,p.get("year")||"",p.get("saved")==="true"],
     ),
     db.query(
-      `SELECT r.*,p.name,p.campus, r.recipient=$1 AS incoming FROM referrals r
+      `SELECT r.*,CASE WHEN r.status='accepted' AND p.listed THEN p.linkedin END AS contact,p.name,p.campus, r.recipient=$1 AS incoming FROM referrals r
  JOIN profiles p ON p.id=CASE WHEN r.sender=$1 THEN r.recipient ELSE r.sender END
  WHERE (r.sender=$1 OR r.recipient=$1) AND p.verified AND NOT EXISTS(SELECT 1 FROM hidden_pairs WHERE viewer=$1 AND hidden=p.id) ORDER BY r.created DESC LIMIT 100`,
       [id],
