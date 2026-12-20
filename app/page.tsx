@@ -301,7 +301,7 @@ export default function Home() {
                   <p>
                     {p.role} at {p.company}
                   </p>
-                  <p>NIT {p.campus}</p>
+                  <p>NIT {p.campus}{p.graduation?' · Class of '+p.graduation:''}</p>{p.branch&&<p>{p.branch}</p>}{p.bio&&<p>{p.bio}</p>}
                   <strong>
                     {p.accepting ? "Open to referrals" : "Networking only"}
                   </strong>
@@ -420,7 +420,7 @@ export default function Home() {
                 {kind === "student" ? "Graduation year" : "Company"}
                 <input name="company" required defaultValue={me?.company} />
               </label>
-              {kind==='alumni'&&<><label>Branch<input name="branch" maxLength={90} defaultValue={me?.branch}/></label><label>Graduation year<input type="number" name="graduation" min={1950} max={2100} defaultValue={me?.graduation}/></label></>}<label>
+              {kind==='alumni'&&<><label>Introduction<textarea name="bio" maxLength={300} defaultValue={me?.bio} placeholder="What can you help with?"/></label><label>Branch<input name="branch" maxLength={90} defaultValue={me?.branch}/></label><label>Graduation year<input type="number" name="graduation" min={1950} max={2100} defaultValue={me?.graduation}/></label></>}<label>
                 LinkedIn URL
                 <input type="url" name="linkedin" defaultValue={me?.linkedin} />
               </label>
