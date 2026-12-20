@@ -50,7 +50,7 @@ const action = z.discriminatedUnion("action", [
 export async function GET(req: Request) {
   const id = (await auth.api.getSession({ headers: req.headers }))?.user.id;
   if (!id) return json({ signed: false });
-  const me = (await db.query("SELECT * FROM profiles WHERE id=$1", [id]))
+  const me = (await db.query("SELECT *,EXISTS(SELECT 1 FROM reviewers WHERE id=$1) AS reviewer FROM profiles WHERE id=$1", [id]))
     .rows[0];
   if (!me?.verified) return json({ signed: true, me });
   const p = new URL(req.url).searchParams;

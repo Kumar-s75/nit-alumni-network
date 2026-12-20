@@ -312,3 +312,4 @@ dialog {
   }
 }
 .toolbar {display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin:12px 0}.filters{flex-wrap:wrap}.filters input{min-width:0}.filters input[type=number]{width:145px}.toolbar span{color:#45564f}
+nav a.reviewLink{display:inline}

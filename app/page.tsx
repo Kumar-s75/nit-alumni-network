@@ -12,7 +12,7 @@ type Person = {pending?:boolean;saved?:boolean;branch?:string;graduation?:number
   linkedin?: string;
   github?: string;
 };
-type Profile = Person & { verified: boolean; kind: string; listed: boolean };
+type Profile = Person & { reviewer?:boolean;verified: boolean; kind: string; listed: boolean };
 type Referral = {contact?:string;created:string;decided?:string;campus:string;sender:string;recipient:string;
   id: string;
   name: string;
@@ -161,7 +161,7 @@ export default function Home() {
           <a href="#directory" onClick={() => view(false)}>
             Directory
           </a>
-          <a href="#resources">Campus links</a>
+          <a href="#resources">Campus links</a>{live&&me?.reviewer&&<a className="reviewLink" href="/review">Review</a>}
           {live && (
             <button
               className="plain"
