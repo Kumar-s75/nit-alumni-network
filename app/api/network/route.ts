@@ -52,7 +52,7 @@ export async function GET(req: Request) {
     .rows[0];
   if (!me?.verified) return json({ signed: true, me });
   const p = new URL(req.url).searchParams;
-  const q = (p.get("q") || "").slice(0, 100),
+  const q = (p.get("q") || "").trim().slice(0, 100),
     campus = p.get("campus") || "";
   const offset = Math.min(
     100000,
@@ -62,7 +62,7 @@ export async function GET(req: Request) {
     db.query(
       `SELECT id,name,company,role,campus,linkedin,github,accepting,branch,graduation,bio FROM profiles
  WHERE verified AND listed AND id<>$1 AND ($2='' OR campus=$2)
- AND (NOT $3 OR accepting) AND strpos(lower(name||' '||company||' '||role),lower($4))>0
+ AND (NOT $3 OR accepting) AND strpos(lower(name||' '||company||' '||role||' '||campus||' '||branch),lower($4))>0
  ORDER BY name,id LIMIT 25 OFFSET $5`,
       [id, campus, p.get("available") === "true", q, offset],
     ),

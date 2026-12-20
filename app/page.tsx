@@ -92,10 +92,10 @@ export default function Home() {
         (p) =>
           (!available || p.accepting) &&
           (!campus || p.campus === campus) &&
-          [p.name, p.company, p.role, p.campus]
+          [p.name, p.company, p.role, p.campus,p.branch]
             .join(" ")
             .toLowerCase()
-            .includes(q.toLowerCase()),
+            .includes(q.trim().toLowerCase()),
       );
   function open(title: string, p?: Person) {
     warn("");
@@ -251,7 +251,7 @@ export default function Home() {
               <input
                 type="search"
                 aria-label="Search alumni"
-                placeholder="Search by name, company or role"
+                placeholder="Name, company, role, campus or branch"
                 value={q}
                 onChange={(e) => {
                   search(e.target.value);
