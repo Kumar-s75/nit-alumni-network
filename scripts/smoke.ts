@@ -98,6 +98,19 @@ try {
  }
  assert.equal((await student()).remaining,0)
  await student(request,429)
+  const studentId=(await student()).me.id
+ await db.query('INSERT INTO reviewers VALUES($1)',[grad.id])
+ const version=(await db.query('SELECT xmin::text AS version FROM profiles WHERE id=$1',[studentId])).rows[0].version
+ const change={member:studentId,version,approved:false}
+ await alum.review({...change,member:grad.id},403)
+ await alum.review(change)
+ assert.equal((await student()).me.verified,false)
+ await alum.review({...change,approved:true},409)
+ const queue=await alum.review()
+ const row=queue.members.find((p:{id:string})=>p.id===studentId)
+ await alum.review({...change,approved:true,version:row.version})
+ assert.equal((await student()).me.verified,true)
+ assert.equal((await alum.review()).history[0].approved,true)
   console.log(
     "PASS: registration, review, visibility, request, duplicate prevention, participant decisions",
   );
