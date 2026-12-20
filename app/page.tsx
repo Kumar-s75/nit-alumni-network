@@ -2,7 +2,7 @@
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { GraduationCap, Search, X, Inbox, LogOut } from "lucide-react";
 import { campuses, resources } from "../modules/directory/campuses";
-type Person = {saved?:boolean;branch?:string;graduation?:number;bio?:string;
+type Person = {pending?:boolean;saved?:boolean;branch?:string;graduation?:number;bio?:string;
   id: string;
   name: string;
   campus: string;
@@ -318,7 +318,7 @@ export default function Home() {
                       GitHub
                     </a>
                   )}
-                  {p.accepting && (
+                  {p.pending?<p>Referral request pending</p>:p.accepting && (
                     <button
                       onClick={() =>
                         open(live ? "Request referral" : "Preview request", p)

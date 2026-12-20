@@ -62,7 +62,7 @@ export async function GET(req: Request) {
   );
   const [directory, requests, blocked] = await Promise.all([
     db.query(
-      `SELECT id,name,company,role,campus,linkedin,github,accepting,branch,graduation,bio, EXISTS(SELECT 1 FROM saved WHERE owner=$1 AND target=profiles.id) AS saved FROM profiles
+      `SELECT id,name,company,role,campus,linkedin,github,accepting,branch,graduation,bio, EXISTS(SELECT 1 FROM referrals WHERE sender=$1 AND recipient=profiles.id AND status='pending') AS pending, EXISTS(SELECT 1 FROM saved WHERE owner=$1 AND target=profiles.id) AS saved FROM profiles
  WHERE NOT EXISTS(SELECT 1 FROM hidden_pairs WHERE viewer=$1 AND hidden=profiles.id) AND verified AND listed AND id<>$1 AND ($2='' OR campus=$2)
  AND (NOT $3 OR accepting) AND strpos(lower(name||' '||company||' '||role||' '||campus||' '||branch),lower($4))>0
  AND (NOT $7 OR EXISTS(SELECT 1 FROM saved WHERE owner=$1 AND target=profiles.id)) AND ($6='' OR graduation::text=$6) ORDER BY name,id LIMIT 25 OFFSET $5`,
