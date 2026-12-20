@@ -50,7 +50,7 @@ export default function Home() {
     [q, search] = useState(""),
     [campus, choose] = useState(""),
     [available, toggle] = useState(false),
-    [offset, page] = useState(0),
+    [year,setYear]=useState(''),[offset, page] = useState(0),
     [refresh, reload] = useState(0);
   const [mode, show] = useState(""),
     [selected, select] = useState<Person>(),
@@ -70,7 +70,7 @@ export default function Home() {
               q,
               campus,
               available: String(available),
-              offset: String(offset),
+              year,offset: String(offset),
             }),
           { signal: ctrl.signal },
         );
@@ -85,7 +85,7 @@ export default function Home() {
       clearTimeout(timer);
       ctrl.abort();
     };
-  }, [q, campus, available, offset, refresh]);
+  }, [q, campus, available,year, offset, refresh]);
   const people = live
     ? data?.people || []
     : samples.filter(
@@ -246,7 +246,7 @@ export default function Home() {
         ) : (
           <section id="directory">
             <h2>Alumni directory</h2>
-            <div className="filters">
+            <div className="filters">{live&&<input aria-label="Graduation year" type="number" min={1950} max={2100} placeholder="Class year" value={year} onChange={e=>{setYear(e.target.value);page(0)}}/>}
               <Search size={20} />
               <input
                 type="search"

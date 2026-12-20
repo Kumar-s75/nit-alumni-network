@@ -63,8 +63,8 @@ export async function GET(req: Request) {
       `SELECT id,name,company,role,campus,linkedin,github,accepting,branch,graduation,bio FROM profiles
  WHERE verified AND listed AND id<>$1 AND ($2='' OR campus=$2)
  AND (NOT $3 OR accepting) AND strpos(lower(name||' '||company||' '||role||' '||campus||' '||branch),lower($4))>0
- ORDER BY name,id LIMIT 25 OFFSET $5`,
-      [id, campus, p.get("available") === "true", q, offset],
+ AND ($6='' OR graduation::text=$6) ORDER BY name,id LIMIT 25 OFFSET $5`,
+      [id, campus, p.get("available") === "true", q, offset,p.get("year")||""],
     ),
     db.query(
       `SELECT r.*,p.name,p.campus, r.recipient=$1 AS incoming FROM referrals r
