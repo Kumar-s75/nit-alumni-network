@@ -28,6 +28,8 @@ export default function Board() {
   const [data, set] = useState<Feed>(),
     [error, warn] = useState(""),
     [tick, refresh] = useState(0);
+  const [allowed, permit] = useState(false);
+  const [revision, clearForm] = useState(0);
   const [busy, lock] = useState(false),
     [notice, announce] = useState("");
   async function send(body: object, message: string) {
@@ -44,6 +46,7 @@ export default function Board() {
       if (!res.ok) throw Error(result.error);
       announce(message);
       if ("action" in body && body.action === "publish") {
+        clearForm((n) => n + 1);
         choose("mine");
         page(0);
         search("");
@@ -115,7 +118,10 @@ export default function Board() {
         const res = await fetch("/api/jobs?" + params, { signal: ctrl.signal });
         const json = await res.json();
         if (!res.ok) throw Error(json.error);
-        if (!ctrl.signal.aborted) set(json);
+        if (!ctrl.signal.aborted) {
+          set(json);
+          permit(json.canPost);
+        }
       } catch (e) {
         if (!ctrl.signal.aborted)
           warn(e instanceof Error ? e.message : "Unable to load opportunities");
@@ -191,10 +197,10 @@ export default function Board() {
           <option>On-site</option>
         </select>
       </div>
-      {data?.canPost && (
+      {allowed && (
         <details>
           <summary>Post an opportunity</summary>
-          <form onSubmit={publish}>
+          <form key={revision} onSubmit={publish}>
             <label>
               Role
               <input name="title" required minLength={2} maxLength={100} />
