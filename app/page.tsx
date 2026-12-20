@@ -21,7 +21,7 @@ type Referral = {created:string;decided?:string;campus:string;sender:string;reci
   job: string;
   note: string;
 };
-type Data = {blocked?:{id:string,name:string}[];
+type Data = {remaining?:number;blocked?:{id:string,name:string}[];
   signed: boolean;
   me?: Profile;
   people?: Person[];
@@ -286,7 +286,7 @@ export default function Home() {
             </div>
             <p className="note">
               {live
-                ? "Only alumni who opted in appear here."
+                ? "Only alumni who opted in appear here. Requests left in your rolling 24 hours: "+data?.remaining
                 : "Preview with fictional profiles. Campus approval unlocks real members and referral requests."}
             </p>
             <div className="toolbar">{live&&<label><input type="checkbox" checked={saved} onChange={e=>{setSaved(e.target.checked);page(0)}}/> Saved only</label>}<span role="status">{people.length} shown</span><button className="plain" onClick={()=>{setSaved(false);search('');choose('');setYear('');toggle(false);page(0)}}>Clear filters</button></div><div id="cards">
@@ -318,7 +318,7 @@ export default function Home() {
                       GitHub
                     </a>
                   )}
-                  {p.pending?<p>Referral request pending</p>:p.accepting && (
+                  {live&&data?.remaining===0&&!p.pending?<p>Daily request limit reached</p>:p.pending?<p>Referral request pending</p>:p.accepting && (
                     <button
                       onClick={() =>
                         open(live ? "Request referral" : "Preview request", p)
