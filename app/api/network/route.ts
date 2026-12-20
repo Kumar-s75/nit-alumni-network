@@ -60,7 +60,7 @@ export async function GET(req: Request) {
   );
   const [directory, requests] = await Promise.all([
     db.query(
-      `SELECT id,name,company,role,campus,linkedin,github,accepting FROM profiles
+      `SELECT id,name,company,role,campus,linkedin,github,accepting,branch,graduation,bio FROM profiles
  WHERE verified AND listed AND id<>$1 AND ($2='' OR campus=$2)
  AND (NOT $3 OR accepting) AND strpos(lower(name||' '||company||' '||role),lower($4))>0
  ORDER BY name,id LIMIT 25 OFFSET $5`,
