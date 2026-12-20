@@ -1,3 +1,4 @@
+import { indiaDay } from "../modules/jobs/dates.ts";
 import assert from "node:assert/strict";
 import { db } from "../lib/auth.ts";
 const base = process.env.BETTER_AUTH_URL || "";
@@ -63,7 +64,16 @@ async function member(index: number) {
     return res.json();
   }
   await review(undefined, 403);
-  return Object.assign(call, { review, profile });
+  async function endpoint(path: string, body?: object, status = 200) {
+    const res = await fetch(base + "/api/" + path, {
+      headers: { ...headers, cookie },
+      method: body ? "POST" : "GET",
+      body: body ? JSON.stringify(body) : undefined,
+    });
+    assert.equal(res.status, status, path + " returned " + res.status);
+    return res.json();
+  }
+  return Object.assign(call, { review, profile, endpoint });
 }
 try {
   const student = await member(0),
@@ -71,6 +81,26 @@ try {
   const grad = (await alum()).me;
   assert.ok(
     (await student()).people.some((p: { id: string }) => p.id === grad.id),
+  );
+  const item = {
+    action: "publish",
+    title: "Product Engineer",
+    company: tag,
+    location: "Mumbai",
+    kind: "Job",
+    mode: "Hybrid",
+    deadline: indiaDay(),
+    description: "Design developer tools with the platform team.",
+    url: "https://example.org/jobs/" + tag,
+  };
+  await student.endpoint("jobs", item, 403);
+  const listing = await alum.endpoint("jobs", item, 201);
+  await alum.endpoint("jobs", item, 409);
+  const feed = "jobs?q=" + tag;
+  assert.equal((await student.endpoint(feed)).jobs[0].id, listing.id);
+  assert.equal(
+    (await student.endpoint(feed + "&kind=Internship")).jobs.length,
+    0,
   );
   const match = await student(undefined, 200, "?q=" + tag + "&year=2018");
   assert.equal(match.people[0].branch, "Instrumentation");
