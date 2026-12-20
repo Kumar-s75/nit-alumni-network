@@ -16,8 +16,17 @@ export async function GET(req: Request) {
  FROM jobs j JOIN profiles p ON p.id=j.owner LEFT JOIN job_saves s ON s.job=j.id AND s.member=$1
  WHERE p.verified AND p.listed AND NOT j.closed AND j.deadline >= $2::date
  AND NOT EXISTS(SELECT 1 FROM hidden_pairs WHERE viewer=$1 AND hidden=j.owner)
+ AND strpos(lower(j.company||' '||j.title||' '||j.location),lower($4))>0
+ AND ($5='' OR j.kind=$5) AND ($6='' OR j.mode=$6)
  ORDER BY j.created DESC,j.id LIMIT 13 OFFSET $3`,
-    [user.id, indiaDay(), offset],
+    [
+      user.id,
+      indiaDay(),
+      offset,
+      ...["q", "kind", "mode"].map((k) =>
+        (p.get(k) || "").trim().slice(0, 100),
+      ),
+    ],
   );
   return reply({
     canPost: user.kind === "alumni" && user.listed,
