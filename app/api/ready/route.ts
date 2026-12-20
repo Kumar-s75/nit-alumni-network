@@ -3,7 +3,7 @@ export const dynamic = "force-dynamic";
 export async function GET() {
   try {
     await db.query(
-      "SELECT 1 FROM profiles,referrals,blocks,saved,reviewers,reviews,hidden_pairs,jobs,job_saves LIMIT 0",
+      "SELECT 1 FROM profiles,referrals,blocks,saved,reviewers,reviews,hidden_pairs,jobs,job_saves,referral_reads LIMIT 0",
     );
     return Response.json(
       { ready: true },
