@@ -81,6 +81,9 @@ try {
     job: "https://example.com/job",
     note: "Local test",
   };
+  await student({...request,job:'http://example.org'},400)
+ await student({...request,recipient:(await student()).me.id},400)
+ await student({...request,note:' '},400)
   await student(request);
   await student(request, 409);
   const incoming = (await alum()).requests[0];
@@ -110,7 +113,7 @@ try {
  const change={member:studentId,version,approved:false}
  await alum.review({...change,member:grad.id},403)
  await alum.review(change)
- assert.equal((await student()).me.verified,false)
+ assert.equal((await student()).me.verified,false);await student(request,403)
  await alum.review({...change,approved:true},409)
  const queue=await alum.review()
  const row=queue.members.find((p:{id:string})=>p.id===studentId)
