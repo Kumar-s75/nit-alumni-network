@@ -26,6 +26,45 @@ export default function Board() {
   const [data, set] = useState<Feed>(),
     [error, warn] = useState(""),
     [tick, refresh] = useState(0);
+  const [busy, lock] = useState(false),
+    [notice, announce] = useState("");
+  async function send(body: object, message: string) {
+    lock(true);
+    warn("");
+    announce("");
+    try {
+      const res = await fetch("/api/jobs", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(body),
+      });
+      const result = await res.json();
+      if (!res.ok) throw Error(result.error);
+      announce(message);
+      if ("action" in body && body.action === "publish") {
+        choose("mine");
+        page(0);
+        search("");
+        pickKind("");
+        pickMode("");
+      }
+      refresh((n) => n + 1);
+    } catch (e) {
+      warn(e instanceof Error ? e.message : "Please retry.");
+    } finally {
+      lock(false);
+    }
+  }
+  function publish(e: FormEvent<HTMLFormElement>) {
+    e.preventDefault();
+    send(
+      {
+        ...Object.fromEntries(new FormData(e.currentTarget)),
+        action: "publish",
+      },
+      "Opportunity published.",
+    );
+  }
   const [offset, page] = useState(0);
   const [q, search] = useState(""),
     [kind, pickKind] = useState(""),
@@ -123,6 +162,72 @@ export default function Board() {
           <option>On-site</option>
         </select>
       </div>
+      {data?.canPost && (
+        <details>
+          <summary>Post an opportunity</summary>
+          <form onSubmit={publish}>
+            <label>
+              Role
+              <input name="title" required minLength={2} maxLength={100} />
+            </label>
+            <label>
+              Company
+              <input name="company" required minLength={2} maxLength={100} />
+            </label>
+            <label>
+              City or eligible region
+              <input name="location" required minLength={2} maxLength={100} />
+            </label>
+            <label>
+              Type
+              <select name="kind">
+                <option>Job</option>
+                <option>Internship</option>
+              </select>
+            </label>
+            <label>
+              Workplace
+              <select name="mode">
+                <option>Remote</option>
+                <option>Hybrid</option>
+                <option>On-site</option>
+              </select>
+            </label>
+            <label>
+              Application URL
+              <input
+                name="url"
+                type="url"
+                placeholder="https://"
+                required
+                maxLength={1024}
+              />
+            </label>
+            <label>
+              Last day to apply (IST)
+              <input
+                type="date"
+                name="deadline"
+                required
+                min={indiaDay()}
+                max={indiaDay(new Date(), 180)}
+              />
+            </label>
+            <label>
+              Responsibilities and qualifications
+              <textarea
+                name="description"
+                rows={5}
+                minLength={20}
+                maxLength={2000}
+                required
+              />
+            </label>
+            <button disabled={busy}>Publish opportunity</button>
+          </form>
+        </details>
+      )}
+      {notice && <p role="status">{notice}</p>}
       {error && <p role="alert">{error}</p>}
       {!data && !error && <p role="status">Loading opportunities…</p>}
       {data && !data.jobs.length && (
