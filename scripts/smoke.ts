@@ -49,7 +49,13 @@ async function member(index: number) {
   await db.query("UPDATE profiles SET verified=true WHERE id=$1", [
     pending.me.id,
   ]);
-  return call;
+  async function review(body?:object,status=200){
+ const res=await fetch(base+'/api/review?q='+tag,{headers:{...headers,cookie},method:body?'POST':'GET',body:body?JSON.stringify(body):undefined})
+ assert.equal(res.status,status,'review response '+res.status)
+ return res.json()
+ }
+ await review(undefined,403)
+ return Object.assign(call,{review});
 }
 try {
   const student = await member(0),
