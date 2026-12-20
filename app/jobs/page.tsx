@@ -301,6 +301,22 @@ export default function Board() {
                 {j.saved ? "Remove from saved" : "Save job"}
               </button>
             )}
+            {!j.mine && (
+              <button
+                className="plain"
+                disabled={busy}
+                onClick={() =>
+                  send(
+                    { action: "track", id: j.id, applied: !j.applied },
+                    j.applied
+                      ? "Moved back to saved."
+                      : "Application recorded privately. No application was sent.",
+                  )
+                }
+              >
+                {j.applied ? "Undo applied status" : "Mark as applied"}
+              </button>
+            )}
           </article>
         ))}
       </section>
