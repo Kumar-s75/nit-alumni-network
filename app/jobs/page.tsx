@@ -29,7 +29,9 @@ export default function Board() {
   const [q, search] = useState(""),
     [kind, pickKind] = useState(""),
     [mode, pickMode] = useState("");
+  const [view, choose] = useState("open");
   const params = new URLSearchParams({
+    view,
     q,
     kind,
     mode,
@@ -68,6 +70,21 @@ export default function Board() {
         Opportunities shared by NIT alumni. Confirm the listing on the
         employer’s website before applying.
       </p>
+      <div className="toolbar" role="group" aria-label="Job lists">
+        {["open", "saved", "applied", "mine"].map((v) => (
+          <button
+            key={v}
+            className={view === v ? "" : "plain"}
+            aria-pressed={view === v}
+            onClick={() => {
+              choose(v);
+              page(0);
+            }}
+          >
+            {v === "mine" ? "My posts" : v[0].toUpperCase() + v.slice(1)}
+          </button>
+        ))}
+      </div>
       <div className="toolbar">
         <input
           type="search"
