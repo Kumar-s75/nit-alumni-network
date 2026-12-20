@@ -1,9 +1,14 @@
 "use client";
-import {jobHost} from '../modules/referrals/job'
+import { jobHost } from "../modules/referrals/job";
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { GraduationCap, Search, X, Inbox, LogOut } from "lucide-react";
 import { campuses, resources } from "../modules/directory/campuses";
-type Person = {pending?:boolean;saved?:boolean;branch?:string;graduation?:number;bio?:string;
+type Person = {
+  pending?: boolean;
+  saved?: boolean;
+  branch?: string;
+  graduation?: number;
+  bio?: string;
   id: string;
   name: string;
   campus: string;
@@ -13,8 +18,19 @@ type Person = {pending?:boolean;saved?:boolean;branch?:string;graduation?:number
   linkedin?: string;
   github?: string;
 };
-type Profile = Person & { reviewer?:boolean;verified: boolean; kind: string; listed: boolean };
-type Referral = {contact?:string;created:string;decided?:string;campus:string;sender:string;recipient:string;
+type Profile = Person & {
+  reviewer?: boolean;
+  verified: boolean;
+  kind: string;
+  listed: boolean;
+};
+type Referral = {
+  contact?: string;
+  created: string;
+  decided?: string;
+  campus: string;
+  sender: string;
+  recipient: string;
   id: string;
   name: string;
   incoming: boolean;
@@ -22,7 +38,9 @@ type Referral = {contact?:string;created:string;decided?:string;campus:string;se
   job: string;
   note: string;
 };
-type Data = {remaining?:number;blocked?:{id:string,name:string}[];
+type Data = {
+  remaining?: number;
+  blocked?: { id: string; name: string }[];
   signed: boolean;
   me?: Profile;
   people?: Person[];
@@ -51,14 +69,20 @@ export default function Home() {
     [q, search] = useState(""),
     [campus, choose] = useState(""),
     [available, toggle] = useState(false),
-    [saved,setSaved]=useState(false),[year,setYear]=useState(''),[offset, page] = useState(0),
+    [saved, setSaved] = useState(false),
+    [year, setYear] = useState(""),
+    [offset, page] = useState(0),
     [refresh, reload] = useState(0);
-  const [length,setLength]=useState(0),[job,changeJob]=useState(''),[mode, show] = useState(""),
+  const [length, setLength] = useState(0),
+    [job, changeJob] = useState(""),
+    [mode, show] = useState(""),
     [selected, select] = useState<Person>(),
     [kind, change] = useState("alumni"),
     [error, warn] = useState(""),
     [busy, lock] = useState(false),
-    [direction,filterDirection]=useState('all'),[status,filterStatus]=useState('all'),[inbox, view] = useState(false);
+    [direction, filterDirection] = useState("all"),
+    [status, filterStatus] = useState("all"),
+    [inbox, view] = useState(false);
   const me = data?.me,
     live = !!me?.verified;
   useEffect(() => {
@@ -71,14 +95,18 @@ export default function Home() {
               q,
               campus,
               available: String(available),
-              saved:String(saved),year,offset: String(offset),
+              saved: String(saved),
+              year,
+              offset: String(offset),
             }),
           { signal: ctrl.signal },
         );
         if (!res.ok) throw Error();
-        const value=await res.json();if(!ctrl.signal.aborted)set(value);
+        const value = await res.json();
+        if (!ctrl.signal.aborted) set(value);
       } catch {
-        if(!ctrl.signal.aborted)set(undefined);if (!ctrl.signal.aborted)
+        if (!ctrl.signal.aborted) set(undefined);
+        if (!ctrl.signal.aborted)
           warn("Unable to load members. Refresh to retry.");
       }
     }, 180);
@@ -86,29 +114,49 @@ export default function Home() {
       clearTimeout(timer);
       ctrl.abort();
     };
-  }, [q, campus, available,saved,year, offset, refresh]);
-  const threads=data?.requests?.filter(r=>(direction==='all'||r.incoming===(direction==='received'))&&(status==='all'||status===r.status))
- const pending=data?.requests?.filter(r=>r.incoming&&r.status==='pending').length||0
- useEffect(()=>{
- function sync(){if(document.visibilityState==='visible')reload(n=>n+1)}
- document.addEventListener('visibilitychange',sync)
- return ()=>document.removeEventListener('visibilitychange',sync)
- },[])
- const people = live
+  }, [q, campus, available, saved, year, offset, refresh]);
+  const threads = data?.requests?.filter(
+    (r) =>
+      (direction === "all" || r.incoming === (direction === "received")) &&
+      (status === "all" || status === r.status),
+  );
+  const pending =
+    data?.requests?.filter((r) => r.incoming && r.status === "pending")
+      .length || 0;
+  useEffect(() => {
+    function sync() {
+      if (document.visibilityState === "visible") reload((n) => n + 1);
+    }
+    document.addEventListener("visibilitychange", sync);
+    return () => document.removeEventListener("visibilitychange", sync);
+  }, []);
+  const people = live
     ? data?.people || []
     : samples.filter(
         (p) =>
           (!available || p.accepting) &&
           (!campus || p.campus === campus) &&
-          [p.name, p.company, p.role, p.campus,p.branch]
+          [p.name, p.company, p.role, p.campus, p.branch]
             .join(" ")
             .toLowerCase()
             .includes(q.trim().toLowerCase()),
       );
-  function draft(p:Person){return 'Hi '+p.name.split(' ')[0]+', I’m '+(me?.name||'a fellow NIT member')+'. Would you consider referring me for this role at '+p.company+'? My relevant experience includes '}
- function open(title: string, p?: Person) {
+  function draft(p: Person) {
+    return (
+      "Hi " +
+      p.name.split(" ")[0] +
+      ", I’m " +
+      (me?.name || "a fellow NIT member") +
+      ". Would you consider referring me for this role at " +
+      p.company +
+      "? My relevant experience includes "
+    );
+  }
+  function open(title: string, p?: Person) {
     warn("");
-    setLength(p?draft(p).length:0);changeJob('');select(p);
+    setLength(p ? draft(p).length : 0);
+    changeJob("");
+    select(p);
     show(title);
     change(me?.kind || "alumni");
     modal.current?.showModal();
@@ -135,7 +183,11 @@ export default function Home() {
         set(undefined);
         view(false);
       }
-      if ("action" in body && body.action === "request"){filterStatus('all');filterDirection('sent');view(true)}
+      if ("action" in body && body.action === "request") {
+        filterStatus("all");
+        filterDirection("sent");
+        view(true);
+      }
     } catch {
       warn("Unable to complete this action. Please retry.");
     } finally {
@@ -156,11 +208,21 @@ export default function Home() {
       });
     return post({ ...f, action: "request", recipient: selected?.id });
   }
-  function block(target:string){if(confirm('Hide both profiles, remove mutual saves and close any pending requests?'))post({action:'block',target,enabled:true})}
- const entry = data?.signed ? "My profile" : "Join network";
+  function block(target: string) {
+    if (
+      confirm(
+        "Hide both profiles, remove mutual saves and close any pending requests?",
+      )
+    )
+      post({ action: "block", target, enabled: true });
+  }
+  const entry = data?.signed ? "My profile" : "Join network";
   return (
     <>
-      <a className="skip" href="#content">Skip to content</a><header>
+      <a className="skip" href="#content">
+        Skip to content
+      </a>
+      <header>
         <nav>
           <strong>
             <GraduationCap /> NIT Alumni Network
@@ -168,7 +230,12 @@ export default function Home() {
           <a href="#directory" onClick={() => view(false)}>
             Directory
           </a>
-          <a href="#resources">Campus links</a>{live&&me?.reviewer&&<a className="reviewLink" href="/review">Review</a>}
+          <a href="#resources">Campus links</a>
+          {live && me?.reviewer && (
+            <a className="reviewLink" href="/review">
+              Review
+            </a>
+          )}
           {live && (
             <button
               className="plain"
@@ -178,7 +245,11 @@ export default function Home() {
               }}
             >
               <Inbox size={18} />
-              {inbox ? "Directory" : pending?"Requests ("+pending+")":"Requests"}
+              {inbox
+                ? "Directory"
+                : pending
+                  ? "Requests (" + pending + ")"
+                  : "Requests"}
             </button>
           )}
           {!data?.signed && (
@@ -211,28 +282,96 @@ export default function Home() {
           <img src="/campus.svg" alt="" />
         </section>
         {error && !mode && <p role="alert">{error}</p>}
-        {live&&<div className="toolbar"><p>Signed in as {me?.name} · NIT {me?.campus} · {me?.kind}</p><button className="plain" onClick={()=>reload(n=>n+1)}>Refresh network</button></div>}{data?.signed && !live && (
+        {live && (
+          <div className="toolbar">
+            <p>
+              Signed in as {me?.name} · NIT {me?.campus} · {me?.kind}
+            </p>
+            <button className="plain" onClick={() => reload((n) => n + 1)}>
+              Refresh network
+            </button>
+          </div>
+        )}
+        {data?.signed && !live && (
           <aside>
             {me
               ? "Your campus affiliation is awaiting review. You can edit your profile while you wait."
               : "Complete your profile to request campus approval."}{" "}
-            <button onClick={() => open(entry)}>{entry}</button><button onClick={()=>reload(n=>n+1)}>Check status</button>
+            <button onClick={() => open(entry)}>{entry}</button>
+            <button onClick={() => reload((n) => n + 1)}>Check status</button>
           </aside>
         )}
-        {live&&!!data?.blocked?.length&&<details><summary>Blocked members ({data.blocked.length})</summary>{data.blocked.map(p=><div className="toolbar" key={p.id}>{p.name}<button disabled={busy} onClick={()=>post({action:'block',target:p.id,enabled:false})}>Unblock</button></div>)}</details>}{live && inbox ? (
+        {live && !!data?.blocked?.length && (
+          <details>
+            <summary>Blocked members ({data.blocked.length})</summary>
+            {data.blocked.map((p) => (
+              <div className="toolbar" key={p.id}>
+                {p.name}
+                <button
+                  disabled={busy}
+                  onClick={() =>
+                    post({ action: "block", target: p.id, enabled: false })
+                  }
+                >
+                  Unblock
+                </button>
+              </div>
+            ))}
+          </details>
+        )}
+        {live && inbox ? (
           <section>
             <h2>Referral requests</h2>
             <button className="plain" onClick={() => view(false)}>
               Back to directory
             </button>
-            <div className="toolbar"><select aria-label="Direction" value={direction} onChange={e=>filterDirection(e.target.value)}><option value="all">All requests</option><option value="received">Received</option><option value="sent">Sent</option></select><select aria-label="Decision" value={status} onChange={e=>filterStatus(e.target.value)}><option value="all">All statuses</option>{['pending','accepted','declined','withdrawn'].map(s=><option key={s}>{s}</option>)}</select></div>{!threads?.length&&<p>No matching requests.</p>}
+            <div className="toolbar">
+              <select
+                aria-label="Direction"
+                value={direction}
+                onChange={(e) => filterDirection(e.target.value)}
+              >
+                <option value="all">All requests</option>
+                <option value="received">Received</option>
+                <option value="sent">Sent</option>
+              </select>
+              <select
+                aria-label="Decision"
+                value={status}
+                onChange={(e) => filterStatus(e.target.value)}
+              >
+                <option value="all">All statuses</option>
+                {["pending", "accepted", "declined", "withdrawn"].map((s) => (
+                  <option key={s}>{s}</option>
+                ))}
+              </select>
+            </div>
+            {!threads?.length && <p>No matching requests.</p>}
             {threads?.map((r) => (
               <article key={r.id}>
                 <small>
                   {r.incoming ? "RECEIVED" : "SENT"} · {r.status}
                 </small>
-                <h3>{r.name}</h3><button className="plain" onClick={()=>block(r.incoming?r.sender:r.recipient)}>Block member</button>
-                <p>NIT {r.campus} · Sent {new Date(r.created).toLocaleDateString('en-IN')}{r.decided&&' · Updated '+new Date(r.decided).toLocaleDateString('en-IN')}</p><p>{r.note}</p>{r.contact&&<a href={r.contact} target="_blank" rel="noreferrer">Connect on LinkedIn</a>}
+                <h3>{r.name}</h3>
+                <button
+                  className="plain"
+                  onClick={() => block(r.incoming ? r.sender : r.recipient)}
+                >
+                  Block member
+                </button>
+                <p>
+                  NIT {r.campus} · Sent{" "}
+                  {new Date(r.created).toLocaleDateString("en-IN")}
+                  {r.decided &&
+                    " · Updated " +
+                      new Date(r.decided).toLocaleDateString("en-IN")}
+                </p>
+                <p>{r.note}</p>
+                {r.contact && (
+                  <a href={r.contact} target="_blank" rel="noreferrer">
+                    Connect on LinkedIn
+                  </a>
+                )}
                 <a href={r.job} target="_blank" rel="noreferrer">
                   {new URL(r.job).hostname} · Job posting
                 </a>
@@ -256,7 +395,21 @@ export default function Home() {
         ) : (
           <section id="directory">
             <h2>Alumni directory</h2>
-            <div className="filters">{live&&<input aria-label="Graduation year" type="number" min={1950} max={2100} placeholder="Class year" value={year} onChange={e=>{setYear(e.target.value);page(0)}}/>}
+            <div className="filters">
+              {live && (
+                <input
+                  aria-label="Graduation year"
+                  type="number"
+                  min={1950}
+                  max={2100}
+                  placeholder="Class year"
+                  value={year}
+                  onChange={(e) => {
+                    setYear(e.target.value);
+                    page(0);
+                  }}
+                />
+              )}
               <Search size={20} />
               <input
                 type="search"
@@ -293,10 +446,40 @@ export default function Home() {
             </div>
             <p className="note">
               {live
-                ? "Only alumni who opted in appear here. Requests left in your rolling 24 hours: "+data?.remaining
+                ? "Only alumni who opted in appear here. Requests left in your rolling 24 hours: " +
+                  data?.remaining
                 : "Preview with fictional profiles. Campus approval unlocks real members and referral requests."}
             </p>
-            <div className="toolbar">{live&&<label><input type="checkbox" checked={saved} onChange={e=>{setSaved(e.target.checked);page(0)}}/> Saved only</label>}<span role="status">{people.length} shown</span><button className="plain" onClick={()=>{setSaved(false);search('');choose('');setYear('');toggle(false);page(0)}}>Clear filters</button></div><div id="cards">
+            <div className="toolbar">
+              {live && (
+                <label>
+                  <input
+                    type="checkbox"
+                    checked={saved}
+                    onChange={(e) => {
+                      setSaved(e.target.checked);
+                      page(0);
+                    }}
+                  />{" "}
+                  Saved only
+                </label>
+              )}
+              <span role="status">{people.length} shown</span>
+              <button
+                className="plain"
+                onClick={() => {
+                  setSaved(false);
+                  search("");
+                  choose("");
+                  setYear("");
+                  toggle(false);
+                  page(0);
+                }}
+              >
+                Clear filters
+              </button>
+            </div>
+            <div id="cards">
               {people.map((p) => (
                 <article className="profileCard" key={p.id}>
                   <b>
@@ -307,11 +490,31 @@ export default function Home() {
                       .join("")}
                   </b>
                   <small>{live ? "VERIFIED CAMPUS" : "SAMPLE"}</small>
-                  <h3>{p.name}</h3>{live&&<button disabled={busy} aria-pressed={!!p.saved} onClick={()=>post({action:'bookmark',target:p.id,save:!p.saved})}>{p.saved?'Remove from saved':'Save profile'}</button>}
+                  <h3>{p.name}</h3>
+                  {live && (
+                    <button
+                      disabled={busy}
+                      aria-pressed={!!p.saved}
+                      onClick={() =>
+                        post({
+                          action: "bookmark",
+                          target: p.id,
+                          save: !p.saved,
+                        })
+                      }
+                    >
+                      {p.saved ? "Remove from saved" : "Save profile"}
+                    </button>
+                  )}
                   <p>
                     {p.role} at {p.company}
                   </p>
-                  <p>NIT {p.campus}{p.graduation?' · Class of '+p.graduation:''}</p>{p.branch&&<p>{p.branch}</p>}{p.bio&&<p>{p.bio}</p>}
+                  <p>
+                    NIT {p.campus}
+                    {p.graduation ? " · Class of " + p.graduation : ""}
+                  </p>
+                  {p.branch && <p>{p.branch}</p>}
+                  {p.bio && <p>{p.bio}</p>}
                   <strong>
                     {p.accepting ? "Open to referrals" : "Networking only"}
                   </strong>
@@ -325,16 +528,30 @@ export default function Home() {
                       GitHub
                     </a>
                   )}
-                  {live&&data?.remaining===0&&!p.pending?<p>Daily request limit reached</p>:p.pending?<p>Referral request pending</p>:p.accepting && (
-                    <button
-                      onClick={() =>
-                        open(live ? "Request referral" : "Preview request", p)
-                      }
-                    >
-                      {live ? "Request referral" : "Preview request"}
-                    </button>
+                  {live && data?.remaining === 0 && !p.pending ? (
+                    <p>Daily request limit reached</p>
+                  ) : p.pending ? (
+                    <p>Referral request pending</p>
+                  ) : (
+                    p.accepting && (
+                      <button
+                        onClick={() =>
+                          open(live ? "Request referral" : "Preview request", p)
+                        }
+                      >
+                        {live ? "Request referral" : "Preview request"}
+                      </button>
+                    )
                   )}
-                {live&&<details><summary>Privacy options</summary><button className="plain" onClick={()=>block(p.id)}>Block member</button></details>}</article>
+                  {live && (
+                    <details>
+                      <summary>Privacy options</summary>
+                      <button className="plain" onClick={() => block(p.id)}>
+                        Block member
+                      </button>
+                    </details>
+                  )}
+                </article>
               ))}
               {!people.length && (
                 <p>
@@ -362,10 +579,14 @@ export default function Home() {
           </div>
         </section>
       </main>
-      <dialog aria-labelledby="dialogTitle" ref={modal} onCancel={() => show("")}>
+      <dialog
+        aria-labelledby="dialogTitle"
+        ref={modal}
+        onCancel={() => show("")}
+      >
         <button
-          aria-label="Close dialog" id="close"
-          aria-label="Close"
+          aria-label="Close dialog"
+          id="close"
           onClick={() => {
             modal.current?.close();
             show("");
@@ -385,13 +606,21 @@ export default function Home() {
             <>
               <label>
                 Email
-                <input type="email" autoComplete="email" name="email" required />
+                <input
+                  type="email"
+                  autoComplete="email"
+                  name="email"
+                  required
+                />
               </label>
               <label>
                 Password (10+ characters)
                 <input
                   name="password"
-                  type="password" autoComplete={mode==="Sign in"?"current-password":"new-password"}
+                  type="password"
+                  autoComplete={
+                    mode === "Sign in" ? "current-password" : "new-password"
+                  }
                   required
                   minLength={10}
                 />
@@ -430,13 +659,54 @@ export default function Home() {
                 {kind === "student" ? "Graduation year" : "Company"}
                 <input name="company" required defaultValue={me?.company} />
               </label>
-              {kind==='alumni'&&<><label>Introduction<textarea name="bio" maxLength={300} defaultValue={me?.bio} placeholder="What can you help with?"/></label><label>Branch<input name="branch" maxLength={90} defaultValue={me?.branch}/></label><label>Graduation year<input type="number" name="graduation" min={1950} max={2100} defaultValue={me?.graduation}/></label></>}<label>
+              {kind === "alumni" && (
+                <>
+                  <label>
+                    Introduction
+                    <textarea
+                      name="bio"
+                      maxLength={300}
+                      defaultValue={me?.bio}
+                      placeholder="What can you help with?"
+                    />
+                  </label>
+                  <label>
+                    Branch
+                    <input
+                      name="branch"
+                      maxLength={90}
+                      defaultValue={me?.branch}
+                    />
+                  </label>
+                  <label>
+                    Graduation year
+                    <input
+                      type="number"
+                      name="graduation"
+                      min={1950}
+                      max={2100}
+                      defaultValue={me?.graduation}
+                    />
+                  </label>
+                </>
+              )}
+              <label>
                 LinkedIn URL
-                <input type="url" placeholder="https://www.linkedin.com/in/your-name" name="linkedin" defaultValue={me?.linkedin} />
+                <input
+                  type="url"
+                  placeholder="https://www.linkedin.com/in/your-name"
+                  name="linkedin"
+                  defaultValue={me?.linkedin}
+                />
               </label>
               <label>
                 GitHub URL
-                <input type="url" placeholder="https://github.com/username" name="github" defaultValue={me?.github} />
+                <input
+                  type="url"
+                  placeholder="https://github.com/username"
+                  name="github"
+                  defaultValue={me?.github}
+                />
               </label>
               {kind === "alumni" && (
                 <>
@@ -470,17 +740,32 @@ export default function Home() {
               </p>
               <label>
                 Job posting
-                <input type="url" name="job" placeholder="https://" value={job} onChange={e=>changeJob(e.target.value)} required />{job&&<small>{jobHost(job)||'Use an HTTPS job link without embedded credentials.'}</small>}
+                <input
+                  type="url"
+                  name="job"
+                  placeholder="https://"
+                  value={job}
+                  onChange={(e) => changeJob(e.target.value)}
+                  required
+                />
+                {job && (
+                  <small>
+                    {jobHost(job) ||
+                      "Use an HTTPS job link without embedded credentials."}
+                  </small>
+                )}
               </label>
               <label>
                 Message
                 <textarea
-                  name="note" onChange={e=>setLength(e.target.value.length)}
+                  name="note"
+                  onChange={(e) => setLength(e.target.value.length)}
                   required
                   rows={5}
                   maxLength={700}
                   defaultValue={draft(selected)}
-                /><small>{700-length} characters remaining</small>
+                />
+                <small>{700 - length} characters remaining</small>
               </label>
             </>
           )}

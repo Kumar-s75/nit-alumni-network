@@ -22,8 +22,8 @@ async function member(index: number) {
     .getSetCookie()
     .map((c) => c.split(";")[0])
     .join("; ");
-  async function call(body?: object, status = 200, query="") {
-    const res = await fetch(base + "/api/network"+query, {
+  async function call(body?: object, status = 200, query = "") {
+    const res = await fetch(base + "/api/network" + query, {
       method: body ? "POST" : "GET",
       headers: { ...headers, cookie },
       body: body ? JSON.stringify(body) : undefined,
@@ -31,7 +31,10 @@ async function member(index: number) {
     assert.equal(res.status, status, "network response " + res.status);
     return res.json();
   }
-  const profile={branch:"Instrumentation",graduation:2018,bio:"Mentoring graduates",
+  const profile = {
+    branch: "Instrumentation",
+    graduation: 2018,
+    bio: "Mentoring graduates",
     action: "save",
     name,
     kind: index ? "alumni" : "student",
@@ -42,20 +45,25 @@ async function member(index: number) {
     github: "",
     listed: true,
     accepting: true,
-  };await call(profile);
+  };
+  await call(profile);
   const pending = await call();
   assert.equal(pending.me.verified, false);
   assert.equal(pending.people, undefined);
   await db.query("UPDATE profiles SET verified=true WHERE id=$1", [
     pending.me.id,
   ]);
-  async function review(body?:object,status=200){
- const res=await fetch(base+'/api/review?q='+tag,{headers:{...headers,cookie},method:body?'POST':'GET',body:body?JSON.stringify(body):undefined})
- assert.equal(res.status,status,'review response '+res.status)
- return res.json()
- }
- await review(undefined,403)
- return Object.assign(call,{review,profile});
+  async function review(body?: object, status = 200) {
+    const res = await fetch(base + "/api/review?q=" + tag, {
+      headers: { ...headers, cookie },
+      method: body ? "POST" : "GET",
+      body: body ? JSON.stringify(body) : undefined,
+    });
+    assert.equal(res.status, status, "review response " + res.status);
+    return res.json();
+  }
+  await review(undefined, 403);
+  return Object.assign(call, { review, profile });
 }
 try {
   const student = await member(0),
@@ -64,26 +72,37 @@ try {
   assert.ok(
     (await student()).people.some((p: { id: string }) => p.id === grad.id),
   );
-  const match=await student(undefined,200,'?q='+tag+'&year=2018')
- assert.equal(match.people[0].branch,'Instrumentation')
- assert.equal((await student(undefined,200,'?q='+tag+'&year=2019')).people.length,0)
- await alum({...alum.profile,listed:false})
- assert.equal((await student(undefined,200,'?q='+tag)).people.length,0)
- await alum(alum.profile)
-  const bookmark={action:'bookmark',target:grad.id,save:true}
- await student(bookmark)
- assert.equal((await student()).people.find((p:{id:string})=>p.id===grad.id).saved,true)
- await student({...bookmark,save:false})
- assert.equal((await student()).people.find((p:{id:string})=>p.id===grad.id).saved,false)
- const request = {
+  const match = await student(undefined, 200, "?q=" + tag + "&year=2018");
+  assert.equal(match.people[0].branch, "Instrumentation");
+  assert.equal(
+    (await student(undefined, 200, "?q=" + tag + "&year=2019")).people.length,
+    0,
+  );
+  await alum({ ...alum.profile, listed: false });
+  assert.equal((await student(undefined, 200, "?q=" + tag)).people.length, 0);
+  await alum(alum.profile);
+  const bookmark = { action: "bookmark", target: grad.id, save: true };
+  await student(bookmark);
+  assert.equal(
+    (await student()).people.find((p: { id: string }) => p.id === grad.id)
+      .saved,
+    true,
+  );
+  await student({ ...bookmark, save: false });
+  assert.equal(
+    (await student()).people.find((p: { id: string }) => p.id === grad.id)
+      .saved,
+    false,
+  );
+  const request = {
     action: "request",
     recipient: grad.id,
     job: "https://example.com/job",
     note: "Local test",
   };
-  await student({...request,job:'http://example.org'},400)
- await student({...request,recipient:(await student()).me.id},400)
- await student({...request,note:' '},400)
+  await student({ ...request, job: "http://example.org" }, 400);
+  await student({ ...request, recipient: (await student()).me.id }, 400);
+  await student({ ...request, note: " " }, 400);
   await student(request);
   await student(request, 409);
   const incoming = (await alum()).requests[0];
@@ -92,34 +111,42 @@ try {
   await student(decision, 409);
   await alum(decision);
   assert.equal((await student()).requests[0].status, "accepted");
-  const block={action:'block',target:grad.id,enabled:true}
- await student(block)
- assert.equal((await student()).people.some((p:{id:string})=>p.id===grad.id),false)
- assert.equal((await alum()).requests.length,0)
- await student(request,409)
- await student({...block,enabled:false})
- assert.equal((await alum()).requests.length,1)
-  for(let i=0;i<2;i++){
- await student(request)
- const latest=(await student()).requests[0]
- await student({action:'decide',decision:'withdrawn',id:latest.id})
- await alum({action:'decide',decision:'accepted',id:latest.id},409)
- }
- assert.equal((await student()).remaining,0)
- await student(request,429)
-  const studentId=(await student()).me.id
- await db.query('INSERT INTO reviewers VALUES($1)',[grad.id])
- const version=(await db.query('SELECT xmin::text AS version FROM profiles WHERE id=$1',[studentId])).rows[0].version
- const change={member:studentId,version,approved:false}
- await alum.review({...change,member:grad.id},403)
- await alum.review(change)
- assert.equal((await student()).me.verified,false);await student(request,403)
- await alum.review({...change,approved:true},409)
- const queue=await alum.review()
- const row=queue.members.find((p:{id:string})=>p.id===studentId)
- await alum.review({...change,approved:true,version:row.version})
- assert.equal((await student()).me.verified,true)
- assert.equal((await alum.review()).history[0].approved,true)
+  const block = { action: "block", target: grad.id, enabled: true };
+  await student(block);
+  assert.equal(
+    (await student()).people.some((p: { id: string }) => p.id === grad.id),
+    false,
+  );
+  assert.equal((await alum()).requests.length, 0);
+  await student(request, 409);
+  await student({ ...block, enabled: false });
+  assert.equal((await alum()).requests.length, 1);
+  for (let i = 0; i < 2; i++) {
+    await student(request);
+    const latest = (await student()).requests[0];
+    await student({ action: "decide", decision: "withdrawn", id: latest.id });
+    await alum({ action: "decide", decision: "accepted", id: latest.id }, 409);
+  }
+  assert.equal((await student()).remaining, 0);
+  await student(request, 429);
+  const studentId = (await student()).me.id;
+  await db.query("INSERT INTO reviewers VALUES($1)", [grad.id]);
+  const version = (
+    await db.query("SELECT xmin::text AS version FROM profiles WHERE id=$1", [
+      studentId,
+    ])
+  ).rows[0].version;
+  const change = { member: studentId, version, approved: false };
+  await alum.review({ ...change, member: grad.id }, 403);
+  await alum.review(change);
+  assert.equal((await student()).me.verified, false);
+  await student(request, 403);
+  await alum.review({ ...change, approved: true }, 409);
+  const queue = await alum.review();
+  const row = queue.members.find((p: { id: string }) => p.id === studentId);
+  await alum.review({ ...change, approved: true, version: row.version });
+  assert.equal((await student()).me.verified, true);
+  assert.equal((await alum.review()).history[0].approved, true);
   console.log(
     "PASS: registration, review, visibility, request, duplicate prevention, participant decisions",
   );

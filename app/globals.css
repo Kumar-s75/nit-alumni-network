@@ -311,7 +311,96 @@ dialog {
     align-items: start;
   }
 }
-.toolbar {display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin:12px 0}.filters{flex-wrap:wrap}.filters input{min-width:0}.filters input[type=number]{width:145px}.toolbar span{color:#45564f}
-nav a.reviewLink{display:inline}
-.skip{position:absolute;left:-10000px}.skip:focus{left:8px;top:8px;background:white;padding:12px;z-index:5}:focus-visible{outline:3px solid #176ea1;outline-offset:4px}summary{cursor:pointer;padding:12px 0}
-.profileCard button[aria-pressed]{background:#f2f5f3;color:#194c3e;border:1px solid #ccdad4}.profileCard button[aria-pressed=true]{background:#d7ecdf}.profileCard summary{font-size:14px;color:#52645e}article .plain{width:auto;color:#194c3e;background:#fff;padding:6px}article .plain:hover{background:#e8efe9}article+article:not(.profileCard){margin-top:14px}nav{flex-wrap:wrap}nav a,button{min-height:40px}nav a{align-content:center}@media(max-width:600px){.filters input[type=number],.filters select,.toolbar input,.toolbar select{width:100%}.toolbar{gap:8px}.filters input[type=search]{min-width:100%}.hero h1{font-size:36px}}
+.toolbar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin: 12px 0;
+}
+.filters {
+  flex-wrap: wrap;
+}
+.filters input {
+  min-width: 0;
+}
+.filters input[type="number"] {
+  width: 145px;
+}
+.toolbar span {
+  color: #45564f;
+}
+nav a.reviewLink {
+  display: inline;
+}
+.skip {
+  position: absolute;
+  left: -10000px;
+}
+.skip:focus {
+  left: 8px;
+  top: 8px;
+  background: white;
+  padding: 12px;
+  z-index: 5;
+}
+:focus-visible {
+  outline: 3px solid #176ea1;
+  outline-offset: 4px;
+}
+summary {
+  cursor: pointer;
+  padding: 12px 0;
+}
+.profileCard button[aria-pressed] {
+  background: #f2f5f3;
+  color: #194c3e;
+  border: 1px solid #ccdad4;
+}
+.profileCard button[aria-pressed="true"] {
+  background: #d7ecdf;
+}
+.profileCard summary {
+  font-size: 14px;
+  color: #52645e;
+}
+article .plain {
+  width: auto;
+  color: #194c3e;
+  background: #fff;
+  padding: 6px;
+}
+article .plain:hover {
+  background: #e8efe9;
+}
+article + article:not(.profileCard) {
+  margin-top: 14px;
+}
+nav {
+  flex-wrap: wrap;
+}
+nav a,
+button {
+  min-height: 40px;
+}
+nav a {
+  align-content: center;
+}
+@media (max-width: 600px) {
+  .filters input[type="number"],
+  .filters select,
+  .toolbar input,
+  .toolbar select {
+    width: 100%;
+  }
+  .toolbar {
+    gap: 8px;
+  }
+  .filters input[type="search"] {
+    min-width: 100%;
+  }
+  .hero h1 {
+    font-size: 36px;
+  }
+}

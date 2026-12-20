@@ -1,4 +1,4 @@
-import {jobHost} from '../../../modules/referrals/job'
+import { jobHost } from "../../../modules/referrals/job";
 import { z } from "zod";
 import { auth, db } from "../../../lib/auth";
 import { campuses } from "../../../modules/directory/campuses";
@@ -12,11 +12,17 @@ const json = (data: unknown, status = 200) =>
 const error = (error: string, status = 400) => json({ error }, status);
 const field = z.string().trim().min(1).max(90);
 const action = z.discriminatedUnion("action", [
- z.object({action:z.literal("block"),target:field,enabled:z.boolean()}),
- z.object({action:z.literal("bookmark"),target:field,save:z.boolean()}),
+  z.object({ action: z.literal("block"), target: field, enabled: z.boolean() }),
+  z.object({ action: z.literal("bookmark"), target: field, save: z.boolean() }),
   z.object({
     action: z.literal("save"),
-    name: field, branch:z.string().trim().max(90).default(''),graduation:z.preprocess(v=>v===''||v==null?null:v,z.coerce.number().int().min(1950).max(2100).nullable()),bio:z.string().trim().max(300).default(''),
+    name: field,
+    branch: z.string().trim().max(90).default(""),
+    graduation: z.preprocess(
+      (v) => (v === "" || v == null ? null : v),
+      z.coerce.number().int().min(1950).max(2100).nullable(),
+    ),
+    bio: z.string().trim().max(300).default(""),
     campus: field.refine((v) => campuses.includes(v)),
     kind: z.enum(["student", "alumni"]),
     role: field,
@@ -51,8 +57,12 @@ const action = z.discriminatedUnion("action", [
 export async function GET(req: Request) {
   const id = (await auth.api.getSession({ headers: req.headers }))?.user.id;
   if (!id) return json({ signed: false });
-  const me = (await db.query("SELECT *,EXISTS(SELECT 1 FROM reviewers WHERE id=$1) AS reviewer FROM profiles WHERE id=$1", [id]))
-    .rows[0];
+  const me = (
+    await db.query(
+      "SELECT *,EXISTS(SELECT 1 FROM reviewers WHERE id=$1) AS reviewer FROM profiles WHERE id=$1",
+      [id],
+    )
+  ).rows[0];
   if (!me?.verified) return json({ signed: true, me });
   const p = new URL(req.url).searchParams;
   const q = (p.get("q") || "").trim().slice(0, 100),
@@ -67,7 +77,15 @@ export async function GET(req: Request) {
  WHERE NOT EXISTS(SELECT 1 FROM hidden_pairs WHERE viewer=$1 AND hidden=profiles.id) AND verified AND listed AND id<>$1 AND ($2='' OR campus=$2)
  AND (NOT $3 OR accepting) AND strpos(lower(name||' '||company||' '||role||' '||campus||' '||branch),lower($4))>0
  AND (NOT $7 OR EXISTS(SELECT 1 FROM saved WHERE owner=$1 AND target=profiles.id)) AND ($6='' OR graduation::text=$6) ORDER BY name,id LIMIT 25 OFFSET $5`,
-      [id, campus, p.get("available") === "true", q, offset,p.get("year")||"",p.get("saved")==="true"],
+      [
+        id,
+        campus,
+        p.get("available") === "true",
+        q,
+        offset,
+        p.get("year") || "",
+        p.get("saved") === "true",
+      ],
     ),
     db.query(
       `SELECT r.*,CASE WHEN r.status='accepted' AND p.listed THEN p.linkedin END AS contact,p.name,p.campus, r.recipient=$1 AS incoming FROM referrals r
@@ -75,10 +93,18 @@ export async function GET(req: Request) {
  WHERE (r.sender=$1 OR r.recipient=$1) AND p.verified AND NOT EXISTS(SELECT 1 FROM hidden_pairs WHERE viewer=$1 AND hidden=p.id) ORDER BY r.created DESC LIMIT 100`,
       [id],
     ),
-    db.query("SELECT id,name FROM profiles JOIN blocks ON target=id WHERE actor=$1 ORDER BY name",[id]),
-    db.query("SELECT greatest(0,3-count(*)::int) AS remaining FROM referrals WHERE sender=$1 AND created>now()-interval '24 hours'",[id]),
+    db.query(
+      "SELECT id,name FROM profiles JOIN blocks ON target=id WHERE actor=$1 ORDER BY name",
+      [id],
+    ),
+    db.query(
+      "SELECT greatest(0,3-count(*)::int) AS remaining FROM referrals WHERE sender=$1 AND created>now()-interval '24 hours'",
+      [id],
+    ),
   ]);
-  return json({remaining:quota.rows[0].remaining,blocked:blocked.rows,
+  return json({
+    remaining: quota.rows[0].remaining,
+    blocked: blocked.rows,
     signed: true,
     me,
     people: directory.rows.slice(0, 24),
@@ -97,7 +123,11 @@ export async function POST(req: Request) {
   if (!id) return error("Sign in first", 401);
   const parsed = action.safeParse(await req.json().catch(() => null));
   if (!parsed.success)
-    return error("Check this field — "+String(parsed.error.issues[0]?.path[0]||"form")+". Use full HTTPS links and fill required fields.");
+    return error(
+      "Check this field — " +
+        String(parsed.error.issues[0]?.path[0] || "form") +
+        ". Use full HTTPS links and fill required fields.",
+    );
   const b = parsed.data;
   if (b.action === "save") {
     const listed = b.kind === "alumni" && b.listed;
@@ -115,7 +145,10 @@ export async function POST(req: Request) {
         b.linkedin,
         b.github,
         listed,
-        listed && b.accepting,b.branch,b.graduation,b.bio,
+        listed && b.accepting,
+        b.branch,
+        b.graduation,
+        b.bio,
       ],
     );
     return json({ ok: true });
@@ -133,29 +166,60 @@ export async function POST(req: Request) {
         ).rowCount
       )
         return error("Campus approval required", 403);
-      if(b.action==='block'||b.action==='bookmark'||b.action==='request'){
- const target=b.action==='request'?b.recipient:b.target
- await client.query('SELECT pg_advisory_xact_lock(hashtextextended($1,0))',[JSON.stringify([id,target].sort())])
- }
- if(b.action==='block'){
- if(id===b.target)return error('Choose another member')
- const args=[id,b.target]
- if(!b.enabled)await client.query('DELETE FROM blocks WHERE actor=$1 AND target=$2',args)
- else{
- const allowed=await client.query(`SELECT 1 FROM profiles WHERE id=$2 AND verified AND (listed OR EXISTS(SELECT 1 FROM referrals WHERE (sender=$1 AND recipient=$2) OR (sender=$2 AND recipient=$1)))`,args)
- if(!allowed.rowCount)return error('Member unavailable',404)
- await client.query('INSERT INTO blocks VALUES($1,$2) ON CONFLICT DO NOTHING',args)
- await client.query('DELETE FROM saved WHERE (owner=$1 AND target=$2) OR (owner=$2 AND target=$1)',args)
- await client.query(`UPDATE referrals SET status=CASE WHEN sender=$1 THEN 'withdrawn' ELSE 'declined' END,decided=now() WHERE status='pending' AND ((sender=$1 AND recipient=$2) OR (sender=$2 AND recipient=$1))`,args)
- }
- return json({ok:true})
- }
- if(b.action==='bookmark'){
- if(b.save)await client.query('INSERT INTO saved(owner,target) SELECT $1,id FROM profiles WHERE NOT EXISTS(SELECT 1 FROM hidden_pairs WHERE viewer=$1 AND hidden=$2) AND verified AND listed AND id=$2 AND id<>$1 ON CONFLICT DO NOTHING',[id,b.target])
- else await client.query('DELETE FROM saved WHERE owner=$1 AND target=$2',[id,b.target])
- return json({ok:true})
- }
- if (b.action === "request") {
+      if (
+        b.action === "block" ||
+        b.action === "bookmark" ||
+        b.action === "request"
+      ) {
+        const target = b.action === "request" ? b.recipient : b.target;
+        await client.query(
+          "SELECT pg_advisory_xact_lock(hashtextextended($1,0))",
+          [JSON.stringify([id, target].sort())],
+        );
+      }
+      if (b.action === "block") {
+        if (id === b.target) return error("Choose another member");
+        const args = [id, b.target];
+        if (!b.enabled)
+          await client.query(
+            "DELETE FROM blocks WHERE actor=$1 AND target=$2",
+            args,
+          );
+        else {
+          const allowed = await client.query(
+            `SELECT 1 FROM profiles WHERE id=$2 AND verified AND (listed OR EXISTS(SELECT 1 FROM referrals WHERE (sender=$1 AND recipient=$2) OR (sender=$2 AND recipient=$1)))`,
+            args,
+          );
+          if (!allowed.rowCount) return error("Member unavailable", 404);
+          await client.query(
+            "INSERT INTO blocks VALUES($1,$2) ON CONFLICT DO NOTHING",
+            args,
+          );
+          await client.query(
+            "DELETE FROM saved WHERE (owner=$1 AND target=$2) OR (owner=$2 AND target=$1)",
+            args,
+          );
+          await client.query(
+            `UPDATE referrals SET status=CASE WHEN sender=$1 THEN 'withdrawn' ELSE 'declined' END,decided=now() WHERE status='pending' AND ((sender=$1 AND recipient=$2) OR (sender=$2 AND recipient=$1))`,
+            args,
+          );
+        }
+        return json({ ok: true });
+      }
+      if (b.action === "bookmark") {
+        if (b.save)
+          await client.query(
+            "INSERT INTO saved(owner,target) SELECT $1,id FROM profiles WHERE NOT EXISTS(SELECT 1 FROM hidden_pairs WHERE viewer=$1 AND hidden=$2) AND verified AND listed AND id=$2 AND id<>$1 ON CONFLICT DO NOTHING",
+            [id, b.target],
+          );
+        else
+          await client.query("DELETE FROM saved WHERE owner=$1 AND target=$2", [
+            id,
+            b.target,
+          ]);
+        return json({ ok: true });
+      }
+      if (b.action === "request") {
         if (id === b.recipient) return error("Choose another member");
         const recent = await client.query(
           "SELECT count(*)::int AS n FROM referrals WHERE sender=$1 AND created>now()-interval '24 hours'",

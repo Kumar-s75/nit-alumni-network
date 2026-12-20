@@ -15,7 +15,8 @@ try {
     'WITH changed AS (UPDATE profiles p SET verified=$1 FROM "user" u WHERE u.id=p.id AND u.email=$2 AND campus=$3 AND kind=$4 AND verified<>$1 RETURNING p.id) INSERT INTO reviews(member,approved) SELECT id,$1 FROM changed',
     [decision === "approve", email.toLowerCase(), campus, kind],
   );
-  if (result.rowCount !== 1) throw Error("No matching profile or status already set");
+  if (result.rowCount !== 1)
+    throw Error("No matching profile or status already set");
   console.log("Review recorded.");
 } finally {
   await db.end();
