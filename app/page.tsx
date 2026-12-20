@@ -2,7 +2,7 @@
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { GraduationCap, Search, X, Inbox, LogOut } from "lucide-react";
 import { campuses, resources } from "../modules/directory/campuses";
-type Person = {branch?:string;graduation?:number;bio?:string;
+type Person = {saved?:boolean;branch?:string;graduation?:number;bio?:string;
   id: string;
   name: string;
   campus: string;
@@ -50,7 +50,7 @@ export default function Home() {
     [q, search] = useState(""),
     [campus, choose] = useState(""),
     [available, toggle] = useState(false),
-    [year,setYear]=useState(''),[offset, page] = useState(0),
+    [saved,setSaved]=useState(false),[year,setYear]=useState(''),[offset, page] = useState(0),
     [refresh, reload] = useState(0);
   const [mode, show] = useState(""),
     [selected, select] = useState<Person>(),
@@ -70,7 +70,7 @@ export default function Home() {
               q,
               campus,
               available: String(available),
-              year,offset: String(offset),
+              saved:String(saved),year,offset: String(offset),
             }),
           { signal: ctrl.signal },
         );
@@ -85,7 +85,7 @@ export default function Home() {
       clearTimeout(timer);
       ctrl.abort();
     };
-  }, [q, campus, available,year, offset, refresh]);
+  }, [q, campus, available,saved,year, offset, refresh]);
   const people = live
     ? data?.people || []
     : samples.filter(
@@ -286,7 +286,7 @@ export default function Home() {
                 ? "Only alumni who opted in appear here."
                 : "Preview with fictional profiles. Campus approval unlocks real members and referral requests."}
             </p>
-            <div className="toolbar"><span role="status">{people.length} shown</span><button className="plain" onClick={()=>{search('');choose('');setYear('');toggle(false);page(0)}}>Clear filters</button></div><div id="cards">
+            <div className="toolbar">{live&&<label><input type="checkbox" checked={saved} onChange={e=>{setSaved(e.target.checked);page(0)}}/> Saved only</label>}<span role="status">{people.length} shown</span><button className="plain" onClick={()=>{setSaved(false);search('');choose('');setYear('');toggle(false);page(0)}}>Clear filters</button></div><div id="cards">
               {people.map((p) => (
                 <article key={p.id}>
                   <b>
@@ -297,7 +297,7 @@ export default function Home() {
                       .join("")}
                   </b>
                   <small>{live ? "VERIFIED CAMPUS" : "SAMPLE"}</small>
-                  <h3>{p.name}</h3>
+                  <h3>{p.name}</h3>{live&&<button disabled={busy} aria-pressed={!!p.saved} onClick={()=>post({action:'bookmark',target:p.id,save:!p.saved})}>{p.saved?'Remove from saved':'Save profile'}</button>}
                   <p>
                     {p.role} at {p.company}
                   </p>
