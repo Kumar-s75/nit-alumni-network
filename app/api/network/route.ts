@@ -40,6 +40,7 @@ const action = z.discriminatedUnion("action", [
   }),
   z.object({
     action: z.literal("request"),
+    listing: z.string().uuid().optional(),
     recipient: field,
     job: z
       .string()
@@ -220,6 +221,16 @@ export async function POST(req: Request) {
         return json({ ok: true });
       }
       if (b.action === "request") {
+        if (
+          b.listing &&
+          !(
+            await client.query(
+              "SELECT id FROM jobs WHERE id=$1 AND owner=$2 AND url=$3 AND NOT closed AND deadline>=(now() at time zone 'Asia/Kolkata')::date FOR SHARE",
+              [b.listing, b.recipient, b.job],
+            )
+          ).rowCount
+        )
+          return error("This posting is no longer available.", 409);
         if (id === b.recipient) return error("Choose another member");
         const recent = await client.query(
           "SELECT count(*)::int AS n FROM referrals WHERE sender=$1 AND created>now()-interval '24 hours'",
