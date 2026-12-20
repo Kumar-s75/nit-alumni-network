@@ -1,5 +1,6 @@
 "use client";
 import { useEffect, useState, type FormEvent } from "react";
+import { indiaDay } from "../../modules/jobs/dates";
 import { jobHost } from "../../modules/referrals/job";
 type Job = {
   id: string;
@@ -134,6 +135,19 @@ export default function Board() {
               {j.kind} · {j.mode}
             </small>
             <h2>{j.title}</h2>
+            <p>
+              {j.inactive
+                ? "Closed"
+                : j.day === indiaDay()
+                  ? "Closes today (IST)"
+                  : j.day === indiaDay(new Date(), 1)
+                    ? "Closes tomorrow (IST)"
+                    : "Apply by " +
+                      new Date(j.day + "T00:00:00Z").toLocaleDateString(
+                        "en-IN",
+                        { dateStyle: "medium", timeZone: "Asia/Kolkata" },
+                      )}
+            </p>
             <strong>
               {j.company} · {j.location}
             </strong>
