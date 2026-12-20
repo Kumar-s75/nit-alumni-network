@@ -13,7 +13,7 @@ type Person = {saved?:boolean;branch?:string;graduation?:number;bio?:string;
   github?: string;
 };
 type Profile = Person & { verified: boolean; kind: string; listed: boolean };
-type Referral = {
+type Referral = {sender:string;recipient:string;
   id: string;
   name: string;
   incoming: boolean;
@@ -147,7 +147,8 @@ export default function Home() {
       });
     return post({ ...f, action: "request", recipient: selected?.id });
   }
-  const entry = data?.signed ? "My profile" : "Join network";
+  function block(target:string){if(confirm('Hide both profiles, remove mutual saves and close any pending requests?'))post({action:'block',target,enabled:true})}
+ const entry = data?.signed ? "My profile" : "Join network";
   return (
     <>
       <header>
@@ -221,7 +222,7 @@ export default function Home() {
                 <small>
                   {r.incoming ? "RECEIVED" : "SENT"} · {r.status}
                 </small>
-                <h3>{r.name}</h3>
+                <h3>{r.name}</h3><button className="plain" onClick={()=>block(r.incoming?r.sender:r.recipient)}>Block member</button>
                 <p>{r.note}</p>
                 <a href={r.job} target="_blank" rel="noreferrer">
                   {new URL(r.job).hostname} · Job posting
@@ -297,7 +298,7 @@ export default function Home() {
                       .join("")}
                   </b>
                   <small>{live ? "VERIFIED CAMPUS" : "SAMPLE"}</small>
-                  <h3>{p.name}</h3>{live&&<button disabled={busy} aria-pressed={!!p.saved} onClick={()=>post({action:'bookmark',target:p.id,save:!p.saved})}>{p.saved?'Remove from saved':'Save profile'}</button>}
+                  <h3>{p.name}</h3>{live&&<button className="plain" onClick={()=>block(p.id)}>Block member</button>}{live&&<button disabled={busy} aria-pressed={!!p.saved} onClick={()=>post({action:'bookmark',target:p.id,save:!p.saved})}>{p.saved?'Remove from saved':'Save profile'}</button>}
                   <p>
                     {p.role} at {p.company}
                   </p>
