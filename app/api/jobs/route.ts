@@ -45,7 +45,11 @@ export async function POST(req: Request) {
       return fail("Only listed alumni can post", 403);
     const input = posting.safeParse(body);
     if (!input.success)
-      return fail("Check " + input.error.issues[0].path[0] + " and try again.");
+      return fail(
+        "Check " +
+          String(input.error.issues[0].path[0] ?? "posting details") +
+          " and try again.",
+      );
     const b = input.data;
     const result = await db.query(
       `INSERT INTO jobs(owner,title,company,location,kind,mode,url,description,deadline) VALUES($1,$2,$3,$4,$5,$6,$7,$8,$9) ON CONFLICT DO NOTHING RETURNING id`,
