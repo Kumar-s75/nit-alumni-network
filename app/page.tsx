@@ -231,6 +231,11 @@ export default function Home() {
             Directory
           </a>
           <a href="#resources">Campus links</a>
+          {live && (
+            <a className="reviewLink" href="/jobs">
+              Jobs
+            </a>
+          )}
           {live && me?.reviewer && (
             <a className="reviewLink" href="/review">
               Review
