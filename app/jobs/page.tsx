@@ -232,7 +232,20 @@ export default function Board() {
       {error && <p role="alert">{error}</p>}
       {!data && !error && <p role="status">Loading opportunities…</p>}
       {data && !data.jobs.length && (
-        <p role="status">No matching opportunities.</p>
+        <p role="status">
+          No matching opportunities.{" "}
+          <button
+            onClick={() => {
+              search("");
+              pickKind("");
+              pickMode("");
+              page(0);
+              choose("open");
+            }}
+          >
+            Show open roles
+          </button>
+        </p>
       )}
       <section className="listings">
         {data?.jobs.map((j) => (
