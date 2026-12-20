@@ -62,7 +62,7 @@ export async function GET(req: Request) {
   const [directory, requests] = await Promise.all([
     db.query(
       `SELECT id,name,company,role,campus,linkedin,github,accepting,branch,graduation,bio, EXISTS(SELECT 1 FROM saved WHERE owner=$1 AND target=profiles.id) AS saved FROM profiles
- WHERE verified AND listed AND id<>$1 AND ($2='' OR campus=$2)
+ WHERE NOT EXISTS(SELECT 1 FROM hidden_pairs WHERE viewer=$1 AND hidden=profiles.id) AND verified AND listed AND id<>$1 AND ($2='' OR campus=$2)
  AND (NOT $3 OR accepting) AND strpos(lower(name||' '||company||' '||role||' '||campus||' '||branch),lower($4))>0
  AND (NOT $7 OR EXISTS(SELECT 1 FROM saved WHERE owner=$1 AND target=profiles.id)) AND ($6='' OR graduation::text=$6) ORDER BY name,id LIMIT 25 OFFSET $5`,
       [id, campus, p.get("available") === "true", q, offset,p.get("year")||"",p.get("saved")==="true"],
@@ -70,7 +70,7 @@ export async function GET(req: Request) {
     db.query(
       `SELECT r.*,p.name,p.campus, r.recipient=$1 AS incoming FROM referrals r
  JOIN profiles p ON p.id=CASE WHEN r.sender=$1 THEN r.recipient ELSE r.sender END
- WHERE (r.sender=$1 OR r.recipient=$1) AND p.verified ORDER BY r.created DESC LIMIT 100`,
+ WHERE (r.sender=$1 OR r.recipient=$1) AND p.verified AND NOT EXISTS(SELECT 1 FROM hidden_pairs WHERE viewer=$1 AND hidden=p.id) ORDER BY r.created DESC LIMIT 100`,
       [id],
     ),
   ]);
