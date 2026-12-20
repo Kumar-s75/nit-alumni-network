@@ -130,7 +130,7 @@ export async function POST(req: Request) {
       )
         return error("Campus approval required", 403);
       if(b.action==='bookmark'){
- if(b.save)await client.query('INSERT INTO saved(owner,target) SELECT $1,id FROM profiles WHERE verified AND listed AND id=$2 AND id<>$1 ON CONFLICT DO NOTHING',[id,b.target])
+ if(b.save)await client.query('INSERT INTO saved(owner,target) SELECT $1,id FROM profiles WHERE NOT EXISTS(SELECT 1 FROM hidden_pairs WHERE viewer=$1 AND hidden=$2) AND verified AND listed AND id=$2 AND id<>$1 ON CONFLICT DO NOTHING',[id,b.target])
  else await client.query('DELETE FROM saved WHERE owner=$1 AND target=$2',[id,b.target])
  return json({ok:true})
  }
@@ -144,7 +144,7 @@ export async function POST(req: Request) {
           return error("Daily limit reached. Try later.", 429);
         const added = await client.query(
           `INSERT INTO referrals(sender,recipient,job,note)
- SELECT $1,id,$3,$4 FROM profiles WHERE id=$2 AND verified AND listed AND accepting
+ SELECT $1,id,$3,$4 FROM profiles WHERE id=$2 AND verified AND listed AND accepting AND NOT EXISTS(SELECT 1 FROM hidden_pairs WHERE viewer=$1 AND hidden=$2)
  ON CONFLICT DO NOTHING`,
           [id, b.recipient, b.job, b.note],
         );
