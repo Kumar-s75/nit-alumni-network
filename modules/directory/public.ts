@@ -159,3 +159,13 @@ references.push({
   source:
     "https://www.nitpy.ac.in/assets/pdf/T%26P/Brochure/Brochure_NITPY_%202022-23.pdf#page=32",
 });
+
+references.push({
+  campus: "Raipur",
+  title: "Alumni association",
+  url: "https://gecnitrralumni.org/",
+  name: "Suyash Kandele",
+  detail: "Computer science · 2015",
+  source:
+    "https://www.nitrr.ac.in/downloads/2024/iiic_doc/Sr.%20No.%205.pdf#page=1",
+});
