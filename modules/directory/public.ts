@@ -247,3 +247,13 @@ references.push({
   source:
     "https://www.manit.ac.in/sites/default/files/documents/Placement%20Brochure%20_0.pdf#page=20",
 });
+
+references.push({
+  campus: "Jamshedpur",
+  title: "Alumni page",
+  url: "https://nitjsr.ac.in/Alumni",
+  name: "Saurabh Nigam",
+  detail: "Metallurgical engineering",
+  source:
+    "https://www.itnext.in/article/2021/05/31/next100-winner-saurabh-nigam-promoted-group-cto-dmi-finance",
+});
