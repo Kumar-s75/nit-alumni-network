@@ -267,3 +267,12 @@ references.push({
   source:
     "https://nitkkr.ac.in/wp-content/uploads/2022/11/Handbook-information-2022-23.pdf#page=96",
 });
+
+references.push({
+  campus: "Manipur",
+  title: "Alumni search",
+  url: "https://nitmanipur.ac.in/Alumni_Search.aspx",
+  name: "Abhijeet Anand",
+  detail: "Computer science · Institute medal approval",
+  source: "https://nitmanipur.ac.in/LatestUpdate/34_BOG_Minutes.PDF#page=14",
+});
