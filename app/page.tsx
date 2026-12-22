@@ -233,6 +233,15 @@ export default function Home() {
     )
       post({ action: "block", target, enabled: true });
   }
+  useEffect(() => {
+    if (new URLSearchParams(location.search).get("login") === "failed") {
+      history.replaceState(null, "", "/");
+      open("Sign in");
+      warn(
+        "Google sign-in was cancelled or unavailable. Existing members can use their original sign-in method.",
+      );
+    }
+  }, []);
   const entry = data?.signed ? "My profile" : "Join network";
   return (
     <>
