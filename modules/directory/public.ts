@@ -65,3 +65,12 @@ references.push({
   detail: "BE · 1982",
   source: "https://alumni.nitdgp.ac.in/page/Event-informations.dz",
 });
+
+references.push({
+  campus: "Goa",
+  title: "Alumni association",
+  url: "https://nitgoa.ac.in/alumni/",
+  name: "Aditya Ladhad",
+  detail: "Computer science · 2023",
+  source: "https://nitgoa.ac.in/static/AnnualReport2023-2024.pdf#page=50",
+});
