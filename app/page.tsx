@@ -3,6 +3,7 @@ import GoogleSignIn from "./GoogleSignIn";
 import { jobHost } from "../modules/referrals/job";
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { GraduationCap, Search, X, Inbox, LogOut } from "lucide-react";
+import { references } from "../modules/directory/public";
 import { campuses, resources } from "../modules/directory/campuses";
 type Person = {
   pending?: boolean;
@@ -49,21 +50,6 @@ type Data = {
   more?: boolean;
   requests?: Referral[];
 };
-const samples: Person[] = [
-  ["Ananya Rao", "Product Designer", "Figma", "Rourkela"],
-  ["Kabir Sharma", "Software Engineer", "Google", "Tiruchirappalli (Trichy)"],
-  ["Meera Nair", "Data Scientist", "Microsoft", "Calicut"],
-  ["Rohan Das", "Product Manager", "Swiggy", "Warangal"],
-  ["Isha Kapoor", "UX Researcher", "Adobe", "Delhi"],
-  ["Dev Kumar", "Backend Engineer", "Atlassian", "Silchar"],
-].map(([name, role, company, campus], i) => ({
-  name,
-  role,
-  company,
-  campus,
-  id: String(i),
-  accepting: i !== 2 && i !== 4,
-}));
 const options = campuses.map((c) => <option key={c}>{c}</option>);
 export default function Home() {
   const modal = useRef<HTMLDialogElement>(null);
@@ -140,17 +126,15 @@ export default function Home() {
     document.addEventListener("visibilitychange", sync);
     return () => document.removeEventListener("visibilitychange", sync);
   }, []);
-  const people = live
-    ? data?.people || []
-    : samples.filter(
-        (p) =>
-          (!available || p.accepting) &&
-          (!campus || p.campus === campus) &&
-          [p.name, p.company, p.role, p.campus, p.branch]
-            .join(" ")
-            .toLowerCase()
-            .includes(q.trim().toLowerCase()),
-      );
+  const people = live ? data?.people || [] : [];
+  const publicMatches = references.filter(
+    (r) =>
+      (!campus || campus === r.campus) &&
+      [r.name, r.detail, r.campus]
+        .join(" ")
+        .toLowerCase()
+        .includes(q.trim().toLowerCase()),
+  );
   function draft(p: Person) {
     return (
       "Hi " +
@@ -472,7 +456,11 @@ export default function Home() {
               <input
                 type="search"
                 aria-label="Search alumni"
-                placeholder="Name, company, role, campus or branch"
+                placeholder={
+                  live
+                    ? "Name, company, role, campus or branch"
+                    : "Search name, campus, discipline or year"
+                }
                 value={q}
                 onChange={(e) => {
                   search(e.target.value);
@@ -490,23 +478,25 @@ export default function Home() {
                 <option value="">All NITs</option>
                 {options}
               </select>
-              <label>
-                <input
-                  type="checkbox"
-                  checked={available}
-                  onChange={(e) => {
-                    toggle(e.target.checked);
-                    page(0);
-                  }}
-                />{" "}
-                Open to referrals
-              </label>
+              {live && (
+                <label>
+                  <input
+                    type="checkbox"
+                    checked={available}
+                    onChange={(e) => {
+                      toggle(e.target.checked);
+                      page(0);
+                    }}
+                  />{" "}
+                  Open to referrals
+                </label>
+              )}
             </div>
             <p className="note">
               {live
                 ? "Only alumni who opted in appear here. Requests left in your rolling 24 hours: " +
                   data?.remaining
-                : "Preview with fictional profiles. Campus approval unlocks real members and referral requests."}
+                : "Public institute and alumni references. These people have not been listed as available for referrals."}
             </p>
             <div className="toolbar">
               {live && (
@@ -522,7 +512,9 @@ export default function Home() {
                   Saved only
                 </label>
               )}
-              <span role="status">{people.length} shown</span>
+              <span role="status">
+                {live ? people.length : publicMatches.length} results
+              </span>
               <button
                 className="plain"
                 onClick={() => {
@@ -538,6 +530,22 @@ export default function Home() {
               </button>
             </div>
             <div id="cards">
+              {!live &&
+                publicMatches.slice(offset, offset + 9).map((r) => (
+                  <article key={r.campus} className="profileCard publicRecord">
+                    <small>PUBLIC SOURCE</small>
+                    <h3>{r.name}</h3>
+                    <strong>NIT {r.campus}</strong>
+                    <p>{r.detail}</p>
+                    <a href={r.source} target="_blank" rel="noreferrer">
+                      View source ·{" "}
+                      {new URL(r.source).hostname.replace(/^www\./, "")}
+                    </a>
+                    <a href={r.url} target="_blank" rel="noreferrer">
+                      {r.title}
+                    </a>
+                  </article>
+                ))}
               {people.map((p) => (
                 <article className="profileCard" key={p.id}>
                   <b>
@@ -547,7 +555,7 @@ export default function Home() {
                       .map((n) => n[0])
                       .join("")}
                   </b>
-                  <small>{live ? "VERIFIED CAMPUS" : "SAMPLE"}</small>
+                  <small>VERIFIED CAMPUS</small>
                   <h3>{p.name}</h3>
                   {live && (
                     <button
@@ -592,12 +600,8 @@ export default function Home() {
                     <p>Referral request pending</p>
                   ) : (
                     p.accepting && (
-                      <button
-                        onClick={() =>
-                          open(live ? "Request referral" : "Preview request", p)
-                        }
-                      >
-                        {live ? "Request referral" : "Preview request"}
+                      <button onClick={() => open("Request referral", p)}>
+                        Request referral
                       </button>
                     )
                   )}
@@ -611,12 +615,24 @@ export default function Home() {
                   )}
                 </article>
               ))}
-              {!people.length && (
+              {!(live ? people.length : publicMatches.length) && (
                 <p>
                   No matching alumni yet. Try another campus or search term.
                 </p>
               )}
             </div>
+            {!live && (
+              <div className="toolbar">
+                {offset > 0 && (
+                  <button onClick={() => page(Math.max(0, offset - 9))}>
+                    Previous
+                  </button>
+                )}
+                {offset + 9 < publicMatches.length && (
+                  <button onClick={() => page(offset + 9)}>Next</button>
+                )}
+              </div>
+            )}
             {live && offset > 0 && (
               <button onClick={() => page(offset - 24)}>Previous</button>
             )}
@@ -829,9 +845,7 @@ export default function Home() {
             </>
           )}
           {error && <p role="alert">{error}</p>}
-          {mode === "Preview request" ? (
-            <p>Fictional profile. No message can be sent.</p>
-          ) : (
+          {
             <button disabled={busy}>
               {busy
                 ? "Working…"
@@ -839,7 +853,7 @@ export default function Home() {
                   ? "Save profile"
                   : mode}
             </button>
-          )}
+          }
         </form>
       </dialog>
     </>
