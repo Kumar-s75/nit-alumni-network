@@ -116,7 +116,7 @@ export const references: ReadonlyArray<CampusReference> = [
     name: "Saurabh Nigam",
     detail: "Metallurgical engineering",
     source:
-      "https://www.itnext.in/article/2021/05/31/next100-winner-saurabh-nigam-promoted-group-cto-dmi-finance",
+      "https://www.cioandleader.com/next100-winner-saurabh-nigam-promoted-to-group-cto-of-dmi-finance/",
   },
   {
     campus: "Karnataka (Surathkal)",

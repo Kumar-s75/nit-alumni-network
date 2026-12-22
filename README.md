@@ -2,7 +2,7 @@
 
 Next.js App Router • TypeScript • Better Auth • PostgreSQL • Node 24
 
-Visitors see six fictional examples and two official campus links. Approved students and graduates search across 31 campus options. Graduates control listing and referral availability. Requests have a private inbox and outbox, with acceptance, decline and withdrawal. Acceptance records an introduction decision only. No employer submission or email is sent.
+Visitors see one sourced public record and one resource for each of 31 campuses. Sources range from alumni awards and talks to institutional reports and medal lists. The public collection is curated manually and includes historical institutions. A citation is evidence of the specific public mention only. It does not establish a verified account, availability or endorsement. Some resources require a separate login. Check source links and correct disputed entries in modules/directory/public.ts. Approved students and graduates search across 31 campus options. Graduates control listing and referral availability. Requests have a private inbox and outbox, with acceptance, decline and withdrawal. Acceptance records an introduction decision only. No employer submission or email is sent.
 
 ## Jobs and internships
 
@@ -11,6 +11,24 @@ Open /jobs after campus approval. Listed alumni can publish roles and internship
 Filter by title, employer, city, role type or working arrangement. The seven-day filter includes today and orders by nearest deadline. Apply opens the external website. Mark as applied privately records your progress. It never submits an application. Saved and applied views retain closed listings while the poster remains eligible and visible.
 
 Members can ask available alumni for a referral directly from a posting. The existing daily limit and pending-pair rule apply. Requests shows new incoming requests, decisions and withdrawals on refresh. Mark as read changes only your own view. The unread count covers the latest 100 visible requests. No email or push notification is sent.
+
+## Google authentication
+
+Create a Web application OAuth client in [Google Cloud](https://console.cloud.google.com/auth/clients). Follow the [Better Auth Google setup](https://www.better-auth.com/docs/authentication/google). Register the complete callback for each environment. For this project the local callback is `http://127.0.0.1:4181/api/auth/callback/google`. In production append `/api/auth/callback/google` to the canonical HTTPS origin.
+
+Set GOOGLE_CLIENT_ID, GOOGLE_CLIENT_SECRET and BETTER_AUTH_URL in the server environment or ignored .env.local. Restart after changes. For Docker, also pass both Google variables to the web container. A partial configuration leaves email sign-in available. The verification suite uses a test client to inspect the outgoing redirect. A live callback requires a real client and an authorized Google account. Existing accounts are not automatically merged by email. Google identity does not approve campus membership.
+
+## Authorized campus roster imports
+
+Only use records explicitly authorized for profile suggestions. Never feed public citations or scraped directories into the importer. Store authorized inputs outside the checkout. Supply a JSON array of up to 5,000 records through stdin. For example,
+
+```json
+[{"email":"graduate@example.org","name":"Demo Graduate","campus":"Rourkela","branch":"Engineering","graduation":2020,"consent":true,"consentRef":"pilot-consent-001"}]
+```
+
+Use an exact campus label and a reference to documented consent. The operator must independently verify consent. Run `npm run roster -- check < /path/to/authorized.json` first and use `apply` in place of `check` to store drafts. To remove an individual draft, pipe its email address on stdin to `npm run roster -- withdraw`. No invitation is sent.
+
+Drafts store a keyed email digest, academic details and a consent reference. Verified mailbox owners without a profile can see their own draft for 90 days. They decide whether to submit it and opt into listing. Campus review remains required. Withdrawal deletes the draft only. Operators should purge expired rows and handle any existing published profile separately. Rotating BETTER_AUTH_SECRET requires rebuilding active draft lookups from authorized records.
 
 ## Local setup
 
