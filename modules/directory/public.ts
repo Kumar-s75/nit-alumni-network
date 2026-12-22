@@ -46,3 +46,13 @@ references.push({
   source:
     "https://nitc.ac.in/imgserver/uploads/attachments/Ed__bbe41bff-00e8-4d2c-8ff1-fe29b5a54a6a_.pdf#page=7",
 });
+
+references.push({
+  campus: "Delhi",
+  title: "Alumni cell",
+  url: "https://nitd.almabay.in/",
+  name: "Rajat Garg",
+  detail: "Alumni webinar speaker",
+  source:
+    "https://old.nitdelhi.ac.in/wp-content/uploads/2025/05/Annual-Report-2021-2022-English.pdf#page=56",
+});
