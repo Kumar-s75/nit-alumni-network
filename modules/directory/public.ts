@@ -130,3 +130,13 @@ references.push({
   source:
     "https://nitmz.ac.in/wp-content/uploads/2025/08/Admission-Brochure-2025-2026.pdf#page=37",
 });
+
+references.push({
+  campus: "Nagaland",
+  title: "Nanotechnology alumni",
+  url: "https://www.nitnagaland.ac.in/nanotech/alumni.php",
+  name: "Kritika Purohit",
+  detail: "Electronics and instrumentation · Provisional medal list",
+  source:
+    "https://www.nitnagaland.ac.in/templates/g5_helium/convocation2023/Provisional%20list_Gold%20Medalist.pdf#page=3",
+});
