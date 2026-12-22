@@ -149,3 +149,13 @@ references.push({
   detail: "Civil engineering · Bihar College of Engineering",
   source: "https://convocation.nitp.ac.in/",
 });
+
+references.push({
+  campus: "Puducherry",
+  title: "Alumni association",
+  url: "https://www.nitpy.ac.in/AlumniAssociation",
+  name: "Prakalp P Bharati",
+  detail: "Class of 2018",
+  source:
+    "https://www.nitpy.ac.in/assets/pdf/T%26P/Brochure/Brochure_NITPY_%202022-23.pdf#page=32",
+});
