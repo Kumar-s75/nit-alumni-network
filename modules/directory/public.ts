@@ -110,3 +110,13 @@ references.push({
   detail: "Mechanical engineering · 1965",
   source: "https://alumni.l4.nitk.ac.in/alumni-relations/distinguished-alumni",
 });
+
+references.push({
+  campus: "Meghalaya",
+  title: "BTech alumni list",
+  url: "https://nitm.ac.in/page_details.php?page=b-tech",
+  name: "Ankita Nandi",
+  detail: "BTech · 2018",
+  source:
+    "https://www.nitm.ac.in/nitm_files/forms/reports/annual-reports/nit-meghalaya-ar-accounts-2020-21-english-pdf090637.pdf#page=31",
+});
