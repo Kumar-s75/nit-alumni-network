@@ -471,3 +471,13 @@ nav a {
 .unread > strong {
   margin: 0 0 6px;
 }
+button.googleLogin {
+  background: #fff;
+  color: #202124;
+  border: 1px solid #747775;
+  width: 100%;
+  border-radius: 24px;
+}
+button.googleLogin:hover {
+  background: #eef3fb;
+}

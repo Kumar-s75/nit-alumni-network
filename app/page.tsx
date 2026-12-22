@@ -1,4 +1,5 @@
 "use client";
+import GoogleSignIn from "./GoogleSignIn";
 import { jobHost } from "../modules/referrals/job";
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { GraduationCap, Search, X, Inbox, LogOut } from "lucide-react";
@@ -643,6 +644,7 @@ export default function Home() {
           <X size={18} />
         </button>
         <h2 id="dialogTitle">{mode}</h2>
+        {(mode === "Join network" || mode === "Sign in") && <GoogleSignIn />}
         <form key={mode} onSubmit={submit}>
           {mode === "Join network" && (
             <label>
