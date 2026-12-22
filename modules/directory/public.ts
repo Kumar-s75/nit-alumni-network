@@ -276,3 +276,12 @@ references.push({
   detail: "Computer science · Institute medal approval",
   source: "https://nitmanipur.ac.in/LatestUpdate/34_BOG_Minutes.PDF#page=14",
 });
+
+references.push({
+  campus: "Silchar",
+  title: "Computer science alumni",
+  url: "https://cs.nits.ac.in/computer-science-and-engineering-people/alumni",
+  name: "Harsh Agarwal",
+  detail: "Mechanical engineering · TEDx speaker",
+  source: "https://www.youtube.com/watch?v=WAsHNTSb_Bw",
+});
