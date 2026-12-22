@@ -56,3 +56,12 @@ references.push({
   source:
     "https://old.nitdelhi.ac.in/wp-content/uploads/2025/05/Annual-Report-2021-2022-English.pdf#page=56",
 });
+
+references.push({
+  campus: "Durgapur",
+  title: "Alumni directory",
+  url: "https://alumni.nitdgp.ac.in/dir.dz",
+  name: "Subrata Bhattacharya",
+  detail: "BE · 1982",
+  source: "https://alumni.nitdgp.ac.in/page/Event-informations.dz",
+});
