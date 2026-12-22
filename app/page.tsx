@@ -42,6 +42,7 @@ type Referral = {
   note: string;
 };
 type Data = {
+  draft?: { name: string; campus: string; branch: string; graduation: number };
   remaining?: number;
   blocked?: { id: string; name: string }[];
   signed: boolean;
@@ -732,11 +733,25 @@ export default function Home() {
             <>
               <label>
                 Full name
-                <input name="name" required defaultValue={me?.name} />
+                {!me && data?.draft && (
+                  <p className="note">
+                    Your verified email matches an alumni roster. Review these
+                    suggestions. Listing and referrals are optional.
+                  </p>
+                )}
+                <input
+                  name="name"
+                  required
+                  defaultValue={me?.name ?? data?.draft?.name}
+                />
               </label>
               <label>
                 Campus
-                <select name="campus" required defaultValue={me?.campus || ""}>
+                <select
+                  name="campus"
+                  required
+                  defaultValue={me?.campus || data?.draft?.campus || ""}
+                >
                   <option value="">Select your institute</option>
                   {options}
                 </select>
@@ -776,7 +791,7 @@ export default function Home() {
                     <input
                       name="branch"
                       maxLength={90}
-                      defaultValue={me?.branch}
+                      defaultValue={me?.branch ?? data?.draft?.branch}
                     />
                   </label>
                   <label>
@@ -786,7 +801,7 @@ export default function Home() {
                       name="graduation"
                       min={1950}
                       max={2100}
-                      defaultValue={me?.graduation}
+                      defaultValue={me?.graduation ?? data?.draft?.graduation}
                     />
                   </label>
                 </>

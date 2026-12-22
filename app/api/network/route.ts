@@ -1,3 +1,4 @@
+import { lookup } from "../../../modules/directory/roster";
 import { jobHost } from "../../../modules/referrals/job";
 import { z } from "zod";
 import { auth, db } from "../../../lib/auth";
@@ -56,7 +57,8 @@ const action = z.discriminatedUnion("action", [
   }),
 ]);
 export async function GET(req: Request) {
-  const id = (await auth.api.getSession({ headers: req.headers }))?.user.id;
+  const user = (await auth.api.getSession({ headers: req.headers }))?.user;
+  const id = user?.id;
   if (!id) return json({ signed: false });
   const me = (
     await db.query(
@@ -64,6 +66,15 @@ export async function GET(req: Request) {
       [id],
     )
   ).rows[0];
+  if (!me && user?.emailVerified) {
+    const draft = (
+      await db.query(
+        "SELECT name,campus,branch,graduation FROM roster_drafts WHERE lookup=$1 AND imported>now()-interval '90 days'",
+        [lookup(user.email)],
+      )
+    ).rows[0];
+    return json({ signed: true, draft });
+  }
   if (!me?.verified) return json({ signed: true, me });
   const p = new URL(req.url).searchParams;
   const q = (p.get("q") || "").trim().slice(0, 100),
