@@ -92,3 +92,12 @@ references.push({
   detail: "Electrical engineering · 1976",
   source: "https://alumni.mnit.ac.in/Alumni/Events/24",
 });
+
+references.push({
+  campus: "Jalandhar",
+  title: "Alumni page",
+  url: "https://nitj.ac.in/alumni/alumni.html",
+  name: "Sunil Bassi",
+  detail: "Physics · 2015",
+  source: "https://v1.nitj.ac.in/nitj_files/links/pb1_68544.pdf#page=26",
+});
