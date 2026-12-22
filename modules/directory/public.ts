@@ -295,3 +295,13 @@ references.push({
   source:
     "https://www.nitt.edu/home/academics/departments/meta/placements/MME%20Alumni%20who%20got%20Distinguished%20Alumni%20Awards.pdf#page=1",
 });
+
+references.push({
+  campus: "Warangal",
+  title: "Alumni portal",
+  url: "https://alumni.nitw.ac.in/",
+  name: "Srinivas Veeramasuneni",
+  detail: "Regional Engineering College, Warangal",
+  source:
+    "https://aimehq.org/what-we-do/awards/aime-rossiter-w-raymond-memorial-award/srinivas-veeramasuneni",
+});
