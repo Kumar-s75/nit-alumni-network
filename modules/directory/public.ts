@@ -169,3 +169,12 @@ references.push({
   source:
     "https://www.nitrr.ac.in/downloads/2024/iiic_doc/Sr.%20No.%205.pdf#page=1",
 });
+
+references.push({
+  campus: "Rourkela",
+  title: "Alumni directory",
+  url: "https://alum.nitrkl.ac.in/AlumniDirectory",
+  name: "Subrat Pani",
+  detail: "Electrical engineering",
+  source: "https://alum.nitrkl.ac.in/Home/DistinguishedAlumniAwardDetails/245",
+});
