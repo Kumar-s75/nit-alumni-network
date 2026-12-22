@@ -15,7 +15,13 @@ const server = spawn(
   ["--env-file=.env.local", ".next/standalone/server.js"],
   {
     stdio: "inherit",
-    env: { ...process.env, PORT: port, HOSTNAME: "127.0.0.1" },
+    env: {
+      ...process.env,
+      GOOGLE_CLIENT_ID: "fixture.apps.googleusercontent.com",
+      GOOGLE_CLIENT_SECRET: "local-dummy",
+      PORT: port,
+      HOSTNAME: "127.0.0.1",
+    },
   },
 );
 try {
@@ -41,6 +47,33 @@ try {
   }
   if ((await fetch(origin + "/api/jobs")).status !== 403)
     throw Error("Guest access check failed");
+  const methods = await fetch(origin + "/api/providers").then((r) => r.json());
+  if (JSON.stringify(methods) !== '{"google":true}')
+    throw Error("Provider discovery failed");
+  const signIn = await fetch(origin + "/api/auth/sign-in/social", {
+    method: "POST",
+    headers: { origin, "Content-Type": "application/json" },
+    body: JSON.stringify({
+      provider: "google",
+      callbackURL: "/",
+      errorCallbackURL: "/?login=failed",
+      disableRedirect: true,
+    }),
+  });
+  if (!signIn.ok) throw Error("OAuth start failed " + signIn.status);
+  const target = new URL((await signIn.json()).url);
+  if (
+    target.origin !== "https://accounts.google.com" ||
+    target.searchParams.get("redirect_uri") !==
+      origin + "/api/auth/callback/google" ||
+    !target.searchParams.get("state") ||
+    target.searchParams.get("client_id") !==
+      "fixture.apps.googleusercontent.com"
+  )
+    throw Error("OAuth redirect failed");
+  console.log(
+    "Google authorization redirect validated without contacting a user account",
+  );
   const child = spawn(
     process.execPath,
     ["--env-file=.env.local", "scripts/smoke.ts"],
