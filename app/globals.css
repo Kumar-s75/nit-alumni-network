@@ -481,3 +481,43 @@ button.googleLogin {
 button.googleLogin:hover {
   background: #eef3fb;
 }
+.publicRecord {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+}
+.publicRecord h3 {
+  margin-top: 10px;
+}
+.publicRecord strong {
+  margin: 3px 0;
+}
+.publicRecord p {
+  margin-bottom: 20px;
+}
+.publicRecord a:first-of-type {
+  margin-top: auto;
+}
+.campusGrid {
+  display: grid;
+  gap: 12px;
+  grid-template-columns: repeat(auto-fit, minmax(min(295px, 100%), 1fr));
+  align-items: start;
+}
+.campusGrid details {
+  border: 1px solid #dae2db;
+  background: white;
+  padding: 4px 15px;
+  border-radius: 12px;
+}
+.campusGrid a {
+  display: block;
+  padding: 7px 0;
+}
+.campusGrid:empty:after {
+  content: "No matching campus. Try another name.";
+}
+#resources input {
+  margin: 15px 0;
+  width: min(100%, 440px);
+}

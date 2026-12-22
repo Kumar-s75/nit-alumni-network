@@ -4,7 +4,7 @@ import { jobHost } from "../modules/referrals/job";
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { GraduationCap, Search, X, Inbox, LogOut } from "lucide-react";
 import { references } from "../modules/directory/public";
-import { campuses, resources } from "../modules/directory/campuses";
+import { campuses } from "../modules/directory/campuses";
 type Person = {
   pending?: boolean;
   saved?: boolean;
@@ -52,6 +52,7 @@ type Data = {
 };
 const options = campuses.map((c) => <option key={c}>{c}</option>);
 export default function Home() {
+  const [library, filterLibrary] = useState("");
   const modal = useRef<HTMLDialogElement>(null);
   const [data, set] = useState<Data>(),
     [q, search] = useState(""),
@@ -642,14 +643,39 @@ export default function Home() {
           </section>
         )}
         <section id="resources">
-          <h2>Official campus links</h2>
-          <p>Explore resources maintained by the institutes.</p>
-          <div id="links">
-            {resources.map((r) => (
-              <a key={r.url} href={r.url} target="_blank" rel="noreferrer">
-                NIT {r.campus} · {r.title}
-              </a>
-            ))}
+          <h2>Campus resources</h2>
+          <p>
+            Explore all 31 NITs. Some external directories require a separate
+            login. Public citations do not imply network membership.
+          </p>
+          <input
+            aria-label="Search campus resources"
+            type="search"
+            placeholder="Find an institute or name"
+            value={library}
+            onChange={(e) => filterLibrary(e.target.value)}
+          />
+          <div className="campusGrid">
+            {references
+              .filter((r) =>
+                (r.campus + " " + r.name)
+                  .toLowerCase()
+                  .includes(library.trim().toLowerCase()),
+              )
+              .map((r) => (
+                <details key={r.campus}>
+                  <summary>NIT {r.campus}</summary>
+                  <p>
+                    {r.name} · {r.detail}
+                  </p>
+                  <a href={r.source} target="_blank" rel="noreferrer">
+                    Public reference
+                  </a>
+                  <a href={r.url} target="_blank" rel="noreferrer">
+                    {r.title}
+                  </a>
+                </details>
+              ))}
           </div>
         </section>
       </main>
