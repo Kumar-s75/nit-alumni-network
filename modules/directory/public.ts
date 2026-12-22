@@ -237,3 +237,13 @@ references.push({
   source:
     "https://archive.arunachaltimes.in/index.php/2020/08/06/state-nit-graduate-secures-57th-rank-in-upsc/",
 });
+
+references.push({
+  campus: "Bhopal (MANIT)",
+  title: "Alumni office",
+  url: "https://www.manit.ac.in/alumni-home",
+  name: "Makrand Bhoot",
+  detail: "Architecture · Alumni workshop",
+  source:
+    "https://www.manit.ac.in/sites/default/files/documents/Placement%20Brochure%20_0.pdf#page=20",
+});
