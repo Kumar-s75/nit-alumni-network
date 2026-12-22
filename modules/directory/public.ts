@@ -285,3 +285,13 @@ references.push({
   detail: "Mechanical engineering · TEDx speaker",
   source: "https://www.youtube.com/watch?v=WAsHNTSb_Bw",
 });
+
+references.push({
+  campus: "Tiruchirappalli (Trichy)",
+  title: "RECAL association",
+  url: "https://www.nitt.edu/home/students/clubsnassocs/alumni/",
+  name: "T. S. Ramji",
+  detail: "Metallurgy · 1977",
+  source:
+    "https://www.nitt.edu/home/academics/departments/meta/placements/MME%20Alumni%20who%20got%20Distinguished%20Alumni%20Awards.pdf#page=1",
+});
