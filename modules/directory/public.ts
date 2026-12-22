@@ -257,3 +257,13 @@ references.push({
   source:
     "https://www.itnext.in/article/2021/05/31/next100-winner-saurabh-nigam-promoted-group-cto-dmi-finance",
 });
+
+references.push({
+  campus: "Kurukshetra",
+  title: "Alumni events",
+  url: "https://nitkkr.ac.in/upcoming-alumni-events/",
+  name: "Kapoor Singh",
+  detail: "Civil engineering · 1989",
+  source:
+    "https://nitkkr.ac.in/wp-content/uploads/2022/11/Handbook-information-2022-23.pdf#page=96",
+});
