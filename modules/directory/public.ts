@@ -217,3 +217,13 @@ references.push({
   source:
     "https://nituk.ac.in/frontEnd/uk/annual_report/Annual%20Report%20%282023-24%29%20-%20English.pdf#page=198",
 });
+
+references.push({
+  campus: "Nagpur (VNIT)",
+  title: "Alumni office",
+  url: "https://vnit.ac.in/alumini/",
+  name: "Pratyush Prabhakar",
+  detail: "Electronics and communication · 2008",
+  source:
+    "https://vnit.ac.in/pratyush-prabhakar-vnit-ece-alumnus-2004-08-on-being-selected-as-an-edward-s-mason-fellow-at-harvard-university-and-joining-the-mid-career-master-in-public-administration-program-at-harva/",
+});
