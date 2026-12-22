@@ -178,3 +178,13 @@ references.push({
   detail: "Electrical engineering",
   source: "https://alum.nitrkl.ac.in/Home/DistinguishedAlumniAwardDetails/245",
 });
+
+references.push({
+  campus: "Sikkim",
+  title: "Institute website",
+  url: "https://nitsikkim.ac.in/",
+  name: "Lohith Surisetti",
+  detail: "Institute alumni feature",
+  source:
+    "https://nitsikkim.ac.in/placement/documents/National_Institute_of_Technology_Sikkim_Placement_Brochure.pdf#page=20",
+});
