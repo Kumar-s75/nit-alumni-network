@@ -1,3 +1,5 @@
+import { spawnSync } from "node:child_process";
+import { lookup } from "../modules/directory/roster.ts";
 import { indiaDay } from "../modules/jobs/dates.ts";
 import assert from "node:assert/strict";
 import { db } from "../lib/auth.ts";
@@ -31,6 +33,37 @@ async function member(index: number) {
     });
     assert.equal(res.status, status, "network response " + res.status);
     return res.json();
+  }
+  if (index === 1) {
+    const fixture = {
+      email,
+      name,
+      campus: "Rourkela",
+      branch: "Engineering",
+      graduation: 2018,
+      consent: true,
+      consentRef: tag,
+    };
+    function run(mode: string, input: string) {
+      const r = spawnSync(process.execPath, ["scripts/roster.ts", mode], {
+        input,
+        encoding: "utf8",
+      });
+      assert.equal(r.status, 0, r.stderr);
+    }
+    run("apply", JSON.stringify([fixture]));
+    assert.equal((await call()).draft, undefined);
+    await db.query('UPDATE "user" SET "emailVerified"=true WHERE email=$1', [
+      email,
+    ]);
+    assert.deepEqual((await call()).draft, {
+      name,
+      campus: "Rourkela",
+      branch: "Engineering",
+      graduation: 2018,
+    });
+    run("withdraw", email);
+    assert.equal((await call()).draft, undefined);
   }
   const profile = {
     branch: "Instrumentation",
@@ -223,6 +256,9 @@ try {
     "PASS: registration, review, visibility, request, duplicate prevention, participant decisions",
   );
 } finally {
+  await db.query("DELETE FROM roster_drafts WHERE lookup=$1", [
+    lookup(emails[1]),
+  ]);
   await db.query('DELETE FROM "user" WHERE email=ANY($1::text[])', [emails]);
   await db.end();
 }

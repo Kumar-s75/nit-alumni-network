@@ -38,6 +38,8 @@ try {
   if (!ready) throw Error("Readiness failed");
   for (const [path, heading] of [
     ["/", "Alumni directory"],
+    ["/", "Campus resources"],
+    ["/", "Swapan Bhaumik"],
     ["/jobs", "Jobs &amp; internships"],
     ["/review", "Campus review"],
   ]) {
