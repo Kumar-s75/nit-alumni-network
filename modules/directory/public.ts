@@ -198,3 +198,12 @@ references.push({
   source:
     "https://nitsri.ac.in/department/Training%20and%20Placements/placementBrochure-2023.pdf#page=8",
 });
+
+references.push({
+  campus: "Surat (SVNIT)",
+  title: "Alumni directory",
+  url: "https://alumniportal.svnit.ac.in/dir/",
+  name: "Manohar Tank",
+  detail: "Mechanical engineering · 2009",
+  source: "https://alumniportal.svnit.ac.in/newsroom/news/Alumni-Talk-21550",
+});
