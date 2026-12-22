@@ -140,3 +140,12 @@ references.push({
   source:
     "https://www.nitnagaland.ac.in/templates/g5_helium/convocation2023/Provisional%20list_Gold%20Medalist.pdf#page=3",
 });
+
+references.push({
+  campus: "Patna",
+  title: "Graduate listings",
+  url: "https://convocation.nitp.ac.in/graduates",
+  name: "Narendra Narayan Rai",
+  detail: "Civil engineering · Bihar College of Engineering",
+  source: "https://convocation.nitp.ac.in/",
+});
