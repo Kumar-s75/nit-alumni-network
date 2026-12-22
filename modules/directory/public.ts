@@ -188,3 +188,13 @@ references.push({
   source:
     "https://nitsikkim.ac.in/placement/documents/National_Institute_of_Technology_Sikkim_Placement_Brochure.pdf#page=20",
 });
+
+references.push({
+  campus: "Srinagar",
+  title: "Alumni meet",
+  url: "https://nitsri.ac.in/Pages/AlumniMeet2021.aspx",
+  name: "Sonam Wangchuk",
+  detail: "Distinguished alumni feature",
+  source:
+    "https://nitsri.ac.in/department/Training%20and%20Placements/placementBrochure-2023.pdf#page=8",
+});
