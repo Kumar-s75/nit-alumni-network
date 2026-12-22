@@ -16,3 +16,13 @@ references.push({
   detail: "Mechanical engineering · 1987",
   source: "https://www.nita.ac.in/News/Invitation_Alumnimeet2026.pdf#page=1",
 });
+
+references.push({
+  campus: "Allahabad (MNNIT)",
+  title: "Alumni directory",
+  url: "https://alumni.mnnit.ac.in/dir/",
+  name: "Vijay Wadhawan",
+  detail: "Electronics and communication · 1996",
+  source:
+    "https://alumni.mnnit.ac.in/newsroom/news/MNNIT-Alumni-Association-MAA-welcomed-Er-Vijay-Wadhawan-our-illustrious-alumnus-of-BE-1996-batch-ECE-South-Asia-Business-Head-of-Panasonic.dz",
+});
