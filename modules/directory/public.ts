@@ -227,3 +227,13 @@ references.push({
   source:
     "https://vnit.ac.in/pratyush-prabhakar-vnit-ece-alumnus-2004-08-on-being-selected-as-an-edward-s-mason-fellow-at-harvard-university-and-joining-the-mid-career-master-in-public-administration-program-at-harva/",
 });
+
+references.push({
+  campus: "Arunachal Pradesh",
+  title: "Alumni portal",
+  url: "https://alumni.nitap.ac.in/",
+  name: "Yashni Nagarajan",
+  detail: "Electrical and electronics engineering",
+  source:
+    "https://archive.arunachaltimes.in/index.php/2020/08/06/state-nit-graduate-secures-57th-rank-in-upsc/",
+});
