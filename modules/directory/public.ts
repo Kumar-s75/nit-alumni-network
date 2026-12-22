@@ -74,3 +74,12 @@ references.push({
   detail: "Computer science · 2023",
   source: "https://nitgoa.ac.in/static/AnnualReport2023-2024.pdf#page=50",
 });
+
+references.push({
+  campus: "Hamirpur",
+  title: "Alumni directory",
+  url: "https://alumni.nith.ac.in/dir/",
+  name: "Ayush Sahu",
+  detail: "Class of 2024",
+  source: "https://nith.ac.in/expertviews/alumnus-ayush-mohit.pdf#page=1",
+});
