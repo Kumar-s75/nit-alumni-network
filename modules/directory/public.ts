@@ -36,3 +36,13 @@ references.push({
   source:
     "https://alumni.nitandhra.ac.in/newsroom/news/Alumni-Achievement-Spotlight",
 });
+
+references.push({
+  campus: "Calicut",
+  title: "Alumni association",
+  url: "https://iacr.nitc.ac.in/nitcaa.php",
+  name: "J A Kamalakar",
+  detail: "Electrical engineering · 1974",
+  source:
+    "https://nitc.ac.in/imgserver/uploads/attachments/Ed__bbe41bff-00e8-4d2c-8ff1-fe29b5a54a6a_.pdf#page=7",
+});
