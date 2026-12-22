@@ -207,3 +207,13 @@ references.push({
   detail: "Mechanical engineering · 2009",
   source: "https://alumniportal.svnit.ac.in/newsroom/news/Alumni-Talk-21550",
 });
+
+references.push({
+  campus: "Uttarakhand",
+  title: "Alumni page",
+  url: "https://www.nituk.ac.in/index.php/alumni/alumni-details",
+  name: "Vishesh Kumar",
+  detail: "Alumni talk · Data engineering",
+  source:
+    "https://nituk.ac.in/frontEnd/uk/annual_report/Annual%20Report%20%282023-24%29%20-%20English.pdf#page=198",
+});
