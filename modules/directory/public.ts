@@ -83,3 +83,12 @@ references.push({
   detail: "Class of 2024",
   source: "https://nith.ac.in/expertviews/alumnus-ayush-mohit.pdf#page=1",
 });
+
+references.push({
+  campus: "Jaipur (MNIT)",
+  title: "Alumni portal",
+  url: "https://alumni.mnit.ac.in/",
+  name: "Narendra Singh Sodha",
+  detail: "Electrical engineering · 1976",
+  source: "https://alumni.mnit.ac.in/Alumni/Events/24",
+});
