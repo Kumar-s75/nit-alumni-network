@@ -120,3 +120,13 @@ references.push({
   source:
     "https://www.nitm.ac.in/nitm_files/forms/reports/annual-reports/nit-meghalaya-ar-accounts-2020-21-english-pdf090637.pdf#page=31",
 });
+
+references.push({
+  campus: "Mizoram",
+  title: "Alumni registration",
+  url: "https://alumni.nitmz.ac.in/UserPanel/AlumniCreateProfile.aspx",
+  name: "Hina Chandra",
+  detail: "Computer science and engineering",
+  source:
+    "https://nitmz.ac.in/wp-content/uploads/2025/08/Admission-Brochure-2025-2026.pdf#page=37",
+});
