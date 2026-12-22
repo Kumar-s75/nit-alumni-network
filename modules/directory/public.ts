@@ -26,3 +26,13 @@ references.push({
   source:
     "https://alumni.mnnit.ac.in/newsroom/news/MNNIT-Alumni-Association-MAA-welcomed-Er-Vijay-Wadhawan-our-illustrious-alumnus-of-BE-1996-batch-ECE-South-Asia-Business-Head-of-Panasonic.dz",
 });
+
+references.push({
+  campus: "Andhra Pradesh",
+  title: "Alumni directory",
+  url: "https://alumni.nitandhra.ac.in/dir.dz",
+  name: "Aditya Anand",
+  detail: "Metallurgical and materials engineering · 2021",
+  source:
+    "https://alumni.nitandhra.ac.in/newsroom/news/Alumni-Achievement-Spotlight",
+});
